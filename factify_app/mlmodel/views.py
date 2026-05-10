@@ -5,6 +5,11 @@ from functools import lru_cache
 import torch
 from django.conf import settings
 from django.shortcuts import render
+
+from .models import PredictionRecord
+from .fusion import run_hybrid_fusion
+
+
 from transformers import BertForSequenceClassification, BertTokenizerFast
 from lime.lime_text import LimeTextExplainer
 
@@ -237,6 +242,64 @@ def build_kg_preview(text, result):
         "relationships": relationships,
     }
 
+def extract_claim_text(text):
+    cleaned_text = " ".join(text.split())
+    return cleaned_text
+
+
+def extract_entities(text):
+    entity_keywords = {
+        "COVID-19": ["covid", "covid-19", "coronavirus"],
+        "Vaccine": ["vaccine", "vaccines", "vaccination", "booster"],
+        "World Health Organization": ["world health organization", "who"],
+        "FDA": ["fda", "food and drug administration"],
+        "Government": ["government", "state", "federal"],
+        "5G": ["5g"],
+        "DNA": ["dna"],
+        "Microchip": ["microchip", "microchips", "tracking chip"],
+        "Clinical Trial": ["clinical trial", "clinical trials"],
+    }
+
+    lower_text = text.lower()
+    entities = []
+
+    for entity_name, keywords in entity_keywords.items():
+        if any(keyword in lower_text for keyword in keywords):
+            entities.append(
+                {
+                    "name": entity_name,
+                    "type": "Entity",
+                }
+            )
+
+    return entities
+
+
+def get_bert_embedding(text):
+    tokenizer, model, device = load_bert_model()
+
+    encoding = tokenizer(
+        text,
+        truncation=True,
+        padding="max_length",
+        max_length=128,
+        return_tensors="pt",
+    )
+
+    input_ids = encoding["input_ids"].to(device)
+    attention_mask = encoding["attention_mask"].to(device)
+
+    with torch.no_grad():
+        outputs = model.bert(
+            input_ids=input_ids,
+            attention_mask=attention_mask,
+        )
+
+        cls_embedding = outputs.last_hidden_state[:, 0, :]
+
+    return cls_embedding.squeeze(0).cpu().tolist()
+
+
 
 def predict_with_bert(text):
     tokenizer, model, device = load_bert_model()
@@ -281,9 +344,51 @@ def predict_with_bert(text):
 
     result["explanation"] = explain_prediction(text, result)
 
+    claim_text = extract_claim_text(text)
+    entities = extract_entities(text)
+
+    result["claim_text"] = claim_text
+    result["extracted_entities"] = entities
+
     result["kg_preview"] = build_kg_preview(text, result)
 
+    fusion_result = run_hybrid_fusion(
+        text=text,
+        bert_misinformation_probability=result["misinformation_probability"],
+        domain=result["explanation"]["domain"],
+        entities=entities,
+        lime_explanation=result["lime_explanation"],
+    )
+
+    result["fusion"] = fusion_result
+
+
+    bert_embedding = get_bert_embedding(text)
+
+    prediction_record = PredictionRecord.objects.create(
+        input_text=text,
+        predicted_label=result["label"],
+        confidence=result["confidence"],
+        accurate_probability=result["accurate_probability"],
+        misinformation_probability=result["misinformation_probability"],
+        detected_domain=result["explanation"]["domain"],
+        claim_text=claim_text,
+        extracted_entities=entities,
+        lime_explanation=result["lime_explanation"],
+        bert_embedding=bert_embedding,
+        kg_nodes=result["kg_preview"]["nodes"],
+        kg_relationships=result["kg_preview"]["relationships"],
+        graph_score=fusion_result["graph_score"],
+        hybrid_score=fusion_result["hybrid_score"],
+        final_label=fusion_result["final_label"],
+        model_name="bert-base-uncased",
+        xai_method="LIME",
+    )
+
+    result["prediction_record_id"] = prediction_record.id
+
     return result
+
 
 
 

@@ -62,6 +62,38 @@
             <li>Misinformation: {{ result.misinformation_probability|floatformat:4 }}</li>
         </ul>
 
+        <h3>Hybrid Fusion Result</h3>
+
+        <p>
+            <strong>BERT Misinformation Probability:</strong>
+            {{ result.misinformation_probability|floatformat:4 }}
+        </p>
+
+<p>
+    <strong>Graph-Based Score:</strong>
+    {{ result.fusion.graph_score|floatformat:4 }}
+</p>
+
+<p>
+    <strong>GAT Graph Probability:</strong>
+    {% if result.fusion.gat_probability is not None %}
+        {{ result.fusion.gat_probability|floatformat:4 }}
+    {% else %}
+        Not available until this prediction is exported to Neo4j and scored by GAT.
+    {% endif %}
+</p>
+
+<p>
+    <strong>Final Hybrid Score:</strong>
+    {{ result.fusion.hybrid_score|floatformat:4 }}
+</p>
+
+        <p>
+            <strong>Final Hybrid Label:</strong>
+            {{ result.fusion.final_label }}
+        </p>
+
+
         <h3>Explainable AI Summary</h3>
 
         <p>
