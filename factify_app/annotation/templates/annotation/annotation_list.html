@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Annotation Review</title>
+</head>
+<body>
+    <h1>Annotation Review</h1>
+
+    <nav>
+        <a href="/">Dashboard</a> |
+        <a href="/datasets/posts/">Posts</a> |
+        <a href="/annotation/">Annotation</a> |
+        <a href="/admin/">Admin</a>
+    </nav>
+
+    <hr>
+
+    {% for post in posts %}
+        <div>
+            <h3>{{ post.post_id }}</h3>
+            <p>{{ post.post_text|truncatewords:35 }}</p>
+
+            {% if post.information_label %}
+                <p>
+                    <strong>Current Label:</strong>
+                    {{ post.information_label.label }}
+                    |
+                    <strong>Confidence:</strong>
+                    {{ post.information_label.confidence }}
+                </p>
+            {% else %}
+                <p>No label assigned.</p>
+            {% endif %}
+
+            <a href="{% url 'annotate_post' post.pk %}">
+                Edit Annotation
+            </a>
+        </div>
+        <hr>
+    {% empty %}
+        <p>No social media posts available for annotation.</p>
+    {% endfor %}
+
+    {% if page_obj.paginator.num_pages > 1 %}
+        <nav>
+            {% if page_obj.has_previous %}
+                <a href="?page=1">First</a> |
+                <a href="?page={{ page_obj.previous_page_number }}">Previous</a> |
+            {% endif %}
+
+            Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+
+            {% if page_obj.has_next %}
+                | <a href="?page={{ page_obj.next_page_number }}">Next</a>
+                | <a href="?page={{ page_obj.paginator.num_pages }}">Last</a>
+            {% endif %}
+        </nav>
+    {% endif %}
+</body>
+</html>

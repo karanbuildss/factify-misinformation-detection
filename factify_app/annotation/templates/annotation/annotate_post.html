@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Annotate Social Media Post</title>
+</head>
+<body>
+    <h1>Annotate Social Media Post</h1>
+
+    <nav>
+        <a href="/">Dashboard</a> |
+        <a href="/datasets/posts/">Posts</a> |
+        <a href="/annotation/">Annotation</a> |
+        <a href="/admin/">Admin</a>
+    </nav>
+
+    <hr>
+
+    <h2>Social Media Post</h2>
+    <p><strong>ID:</strong> {{ post.post_id }}</p>
+    <p>{{ post.post_text }}</p>
+
+    <h2>Ontology Mapping</h2>
+    <p><strong>Platform:</strong> {{ post.platform }}</p>
+    <p><strong>Domain:</strong> {{ post.domain }}</p>
+    <p><strong>Claim Type:</strong> {{ post.claim_type }}</p>
+    <p><strong>Post Type:</strong> {{ post.post_type }}</p>
+
+    <h2>Annotation Form</h2>
+
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+
+        <button type="submit">Save Annotation</button>
+    </form>
+</body>
+</html>

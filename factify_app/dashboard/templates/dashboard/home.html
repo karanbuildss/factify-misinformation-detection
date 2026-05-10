@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Factify Dashboard</title>
+</head>
+<body>
+    <h1>Factify Dashboard</h1>
+
+    <nav>
+        <a href="/">Dashboard</a> |
+        <a href="/datasets/posts/">Posts</a> |
+        <a href="/annotation/">Annotation</a> |
+        <a href="/admin/">Admin</a>
+    </nav>
+
+    <hr>
+
+    <h2>System Summary</h2>
+
+    <p><strong>Total Social Media Posts:</strong> {{ total_posts }}</p>
+    <p><strong>Total Labels:</strong> {{ total_labels }}</p>
+    <p><strong>Misinformation Labels:</strong> {{ misinformation_count }}</p>
+    <p><strong>Accurate Labels:</strong> {{ accurate_count }}</p>
+    <p><strong>Sensitive Content:</strong> {{ sensitive_count }}</p>
+
+    <hr>
+
+    <h2>Domain Distribution</h2>
+    <ul>
+        {% for domain, count in domain_counts.items %}
+            <li>{{ domain }}: {{ count }}</li>
+        {% endfor %}
+    </ul>
+
+    <h2>Claim Type Distribution</h2>
+    <ul>
+        {% for claim_type, count in claim_type_counts.items %}
+            <li>{{ claim_type }}: {{ count }}</li>
+        {% endfor %}
+    </ul>
+</body>
+</html>

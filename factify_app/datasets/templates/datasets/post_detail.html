@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Social Media Post Detail</title>
+</head>
+<body>
+    <h1>Social Media Post Detail</h1>
+
+    <nav>
+        <a href="/">Dashboard</a> |
+        <a href="/datasets/posts/">Posts</a> |
+        <a href="/annotation/">Annotation</a> |
+        <a href="/admin/">Admin</a>
+    </nav>
+
+    <hr>
+
+    <p><strong>Post ID:</strong> {{ post.post_id }}</p>
+    <p><strong>Platform:</strong> {{ post.platform }}</p>
+    <p><strong>Author:</strong> {{ post.author_username }}</p>
+    <p><strong>Display Name:</strong> {{ post.author_display_name }}</p>
+
+    <h2>Text</h2>
+    <p>{{ post.post_text }}</p>
+
+    <h2>Ontology Mapping</h2>
+    <p><strong>Post Type:</strong> {{ post.post_type }}</p>
+    <p><strong>Domain:</strong> {{ post.domain }}</p>
+    <p><strong>Claim Type:</strong> {{ post.claim_type }}</p>
+    <p><strong>Is Misinformation:</strong> {{ post.is_misinformation }}</p>
+    <p><strong>Sensitive Content:</strong> {{ post.sensitive_content }}</p>
+
+    <h2>Dataset Source</h2>
+    <p><strong>Source Type:</strong> {{ post.source_type }}</p>
+    <p><strong>Source Query:</strong> {{ post.source_query }}</p>
+
+    {% if post.information_label %}
+        <h2>Annotation</h2>
+        <p><strong>Label:</strong> {{ post.information_label.label }}</p>
+        <p><strong>Confidence:</strong> {{ post.information_label.confidence }}</p>
+        <p><strong>Annotator:</strong> {{ post.information_label.annotator_name }}</p>
+        <p><strong>Method:</strong> {{ post.information_label.annotation_method }}</p>
+
+        <h3>Rationale</h3>
+        <p>{{ post.information_label.annotation_notes }}</p>
+    {% else %}
+        <p>No annotation available.</p>
+    {% endif %}
+</body>
+</html>

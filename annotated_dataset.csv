@@ -1,0 +1,243 @@
+text,tweet_type,domain,claim_type,is_misinformation,label_value,annotation_confidence,sensitive_content,rationale
+US says seizes tanker used to evade North Korea sanctions https://t.co/ABaaAcIUnr #politics #feedly,OriginalTweet,POL,AccurateClaim,false,0,0.82,false,Reports a verifiable US government action on sanctions enforcement with a credible news link.
+"Is America the greatest country? Part 1 drops 8/3 @ 10 am PST. Link:  https://t.co/jkXYrAOSuD
+#america #jointminds #politics #democracy #communism #capitalism #podcast https://t.co/8sNTqhSPnT",OriginalTweet,POL,UnverifiedClaim,false,0,0.75,false,Rhetorical question promoting a podcast; no verifiable factual claim made.
+O’Reilly predicts THIS is What DOOMS Biden’s reelection chance - via: @glennbeck https://t.co/VHWiJWEK48 #politics #videos https://t.co/A1KLPNWfEU,OriginalTweet,POL,UnverifiedClaim,false,0,0.7,false,Opinion-framed prediction about Biden's re-election; not a verifiable factual assertion.
+"Corruption in Politics
+#blog #politics 
+https://t.co/beV97ub2H2",OriginalTweet,POL,UnverifiedClaim,false,0,0.72,false,Vague blog link titled 'Corruption in Politics'; no specific falsifiable claim.
+"@kylegriffin1 Are you getting all the info on #EvictionMoratorium? If you read Politico , don't miss out on what 19 other sources have to say #Congress #NancyPelosi #Politics #DemocraticParty https://t.co/i3SDI3s3F8",ReplyTweet,POL,UnverifiedClaim,false,0,0.78,false,Reply encouraging news comparison; promotes media diversity rather than asserting a false claim.
+90% of US drone strikes kill civilians. An operator leaks this evidence and is sentenced to 4 years in prison. Where is the leadership? https://t.co/pXl91fan8D #politics #justice #war,OriginalTweet,POL,MisinformationClaim,true,1,0.8,true,'90% of US drone strikes kill civilians' is a significant exaggeration of contested estimates; framed as established fact.
+"100,000-Year-Old Fossil of Largest-Ever Vampire Bat Found https://t.co/6MVsALWzBh #news #covid #usa #canada #uk #instagram #love #coronavirus #follow #like #media #music #breakingnews #instagood #fashion #viral #trending #politics #noticias #memes #new #corona #usa #football #b…",OriginalTweet,POL,UnverifiedClaim,false,0,0.65,false,"Spam-like hashtag aggregation linking unrelated topics (fossil, covid, football); no coherent factual claim."
+Via @RawStory: 'People will die': Congress blasted for failing on eviction moratorium — then going on 7-week vacation https://t.co/dRJjbZ8dmD | #politics #trump #corruption,OriginalTweet,POL,AccurateClaim,false,0,0.82,false,Via RawStory: Congress was criticized for adjourning without addressing eviction moratorium — a widely reported fact.
+😮👇 gave me a lesson on the percentage of #voters in #Texas ! #Politics https://t.co/VUWkcOgJiH,OriginalTweet,POL,UnverifiedClaim,false,0,0.68,false,Vague personal reaction tweet about voter percentages; no specific verifiable claim.
+"Please watch... the #US and #UK actually ran the ""Belt and Road"" scam BEFORE the #Chinese #CCP adopted it. #debt #politics ! https://t.co/ZAlLfuUvCr",OriginalTweet,POL,MisinformationClaim,true,1,0.78,false,"Asserts US/UK ran Belt and Road before China, a factually false framing of a Chinese-originated infrastructure initiative."
+LEAKED Slides From the CDC Reveal Lockdowns Are Coming | The Charlie Kirk Show LIVE 07.30.21 - via: @charliekirk11 https://t.co/te2pTjvbX6 #politics #videos https://t.co/Z9RC3wYx0q,OriginalTweet,HLT,MisinformationClaim,true,1,0.87,true,'LEAKED Slides From CDC Reveal Lockdowns Are Coming' is a sensationalist misinformation claim; no such leak was verified.
+"Things are not going to end well for Trump or for those who most steadfastly backed him...
+
+@GovAbbott @GovRonDeSantis @HouseGOP @SenateGOP 
+
+#Politics https://t.co/YBhXuP9ZLX",OriginalTweet,POL,UnverifiedClaim,false,0,0.73,false,"Political opinion predicting bad outcomes for Trump supporters; subjective, not a falsifiable claim."
+"New video! Election Night 2024 Trump vs Biden Rematch check it out!
+
+https://t.co/O1RSj35Wmd
+
+#ElectionNight #ElectionPrediction #2024Election #WhatIf  #ElectionNight2024 #2024ElectionNight #Politics #YouTuber #Biden #Biden2024 #YouTuber #Trump #President #Democrats #JoeBiden https://t.co/0BK57kG1nW",OriginalTweet,POL,UnverifiedClaim,false,0,0.8,false,Promoting a speculative 'what if' YouTube video about a 2024 election rematch; clearly hypothetical.
+The White Godess.... #politics  https://t.co/HmzeLSdyox,OriginalTweet,POL,UnverifiedClaim,false,0,0.55,false,Too vague ('The White Goddess') to assess; no identifiable factual claim.
+The Real Reason Democrats Can’t Stop Talking About January 6 https://t.co/TUMKoakkPK #politics #opinion https://t.co/la7mfH1VMh,OriginalTweet,POL,UnverifiedClaim,false,0,0.72,false,"Opinion piece headline about Democrats and Jan. 6; framed as editorial opinion, not a falsifiable fact."
+"This story started with ""AMERICA Going, Going..."" and continues in ""AMERICA...Still Going"". 
+#AmericaStillGoing #DavidRBailly #Politics #Philosophy #Traditions 
+https://t.co/uRVdufEPgt https://t.co/RtZa25YvIn",OriginalTweet,POL,UnverifiedClaim,false,0,0.68,false,Self-promotion for a book series; no factual political claim being made.
+"It's almost here! 
+#WritingCommunity #writerslife #firsttimeauthor #Canada #Politics #Romance #SummerReading https://t.co/V9fGtjIvpm",OriginalTweet,POL,UnverifiedClaim,false,0,0.65,false,Book promotion tweet; no political claim asserted.
+"New Article from @TheLCPR  Director Ambassador Hank Cooper:
+Bureaucratic, Lethargic #Washington Still Doesn't Get It on the Grid
+https://t.co/C6HDO3YLzW
+Orig. Published in @newsmax 
+#bureaucrats #powergrid #energy #Biden #Congress #politics #infrastructure https://t.co/YNs15p3goc",OriginalTweet,POL,UnverifiedClaim,false,0,0.72,false,"Shares opinion article about Washington's energy grid policy; editorial, not a misinformation claim."
+We live in the age of politics where people care more about the name of the party than the quality of the members #Politics,OriginalTweet,POL,UnverifiedClaim,false,0,0.78,false,"General political commentary about party loyalty; subjective opinion, no verifiable fact asserted."
+"Donald Trump ordered to hand over tax returns to Congress
+#news #covid #india #coronavirus #instagram #love #follow #like #media Donald Trump ordered to hand over tax returns to Congress#breakingnews #music #instagood #viral #fashion #trending #politics #corona #noticias #me… https://t.co/NZ8l8NflyN",OriginalTweet,POL,AccurateClaim,false,0,0.83,false,Trump tax return handover to Congress was a real court ruling; factually accurate news report.
+Via @RawStory: GOP's Madison Cawthorn admits he 'erroneously' tried to bring his Glock onto a plane https://t.co/DXhjcPtU7x | #politics #trump #corruption,OriginalTweet,POL,AccurateClaim,false,0,0.85,false,Via RawStory: Madison Cawthorn's admission about his Glock at airport was a verified public incident.
+Via @huffpostqueer: J.D. Vance Tells Tucker Carlson The Quiet Part Out Loud: He Wants A 'Healthy Ruling Class' https://t.co/aCHwvH7jjB | #lgbtq #lgbt #politics,OriginalTweet,POL,AccurateClaim,false,0,0.82,false,Reports J.D. Vance's publicly made 'healthy ruling class' comment via HuffPost; factually grounded.
+"U.S., Argentine investors tied to illegal land deals, deforestation in Brazil 
+
+#politics #environmentalism #EnvironmentalJustice 
+https://t.co/lnAYB7EH0J",OriginalTweet,POL,AccurateClaim,false,0,0.8,false,Reports on documented illegal land deals and deforestation linked to US/Argentine investors in Brazil.
+"The SBG Show episode 84 - ""BIDEN''S CLOWN WORLD"" Is now LIVE 
+
+#Cryptocurency #CryptoNews #politics #TrumpRally #BidenBorderCrisis #BidenApproval #BidenAdministration #America #podcast #Livestream #COVID19 #DeltaVariant 
+
+https://t.co/v4bPl4TuzU",OriginalTweet,POL,UnverifiedClaim,false,0,0.65,false,"Podcast promotion with 'CLOWN WORLD' label; opinion content, not a verifiable factual claim."
+"@ryanjreilly See how the HuffPost coverage compares against Reuters, Fox News &amp; other news outlets on Ground News #Texas #GregAbbott #MerrickGarland #Politics #Pandemic https://t.co/p8qASqTXo9",ReplyTweet,POL,UnverifiedClaim,false,0,0.7,false,Encourages comparing news coverage across outlets; promotional rather than asserting a specific claim.
+"CDC Justified New Mask Guidance Based on Vaccine Study Listed as Failing Peer Review
+#news #politics #journalism #covid19 
+
+https://t.co/EBoZVdNk9R",OriginalTweet,HLT,MisinformationClaim,true,1,0.83,true,Claims CDC justified new mask guidance on a study 'failing peer review'; misleading characterization of CDC's evidence base.
+"America’s vaccination woes cannot be blamed only on politics – The Economist
+ChronLaw Politics News
+https://t.co/SKuiSCV0cZ
+
+#Politics #news #law #attorney #lawyer",OriginalTweet,HLT,AccurateClaim,false,0,0.78,false,"Links to The Economist article on US vaccination politics; credible source, factual reporting."
+"Political Ambition and Criticism of Trump: The Almanac of American Politics on Hogan – Maryland Matters – Josh Kurtz
+ChronLaw Politics News
+https://t.co/h9JUM9vJsF
+
+#Politics #news #law #attorney #lawyer",OriginalTweet,POL,AccurateClaim,false,0,0.78,false,Links to Maryland Matters article about Gov. Hogan's political trajectory; factual reporting.
+"Sunburn — The morning read of what’s hot in Florida politics — 7.30.21 – Florida Politics
+ChronLaw Politics News
+https://t.co/IVNLRb2cEH
+
+#Politics #news #law #attorney #lawyer",OriginalTweet,POL,AccurateClaim,false,0,0.75,false,Links to Florida Politics morning briefing; factual news aggregation.
+"The Politics Hour: July 30, 2021 – WAMU – WAMU 88.5
+ChronLaw Politics News
+https://t.co/oHhLVumehI
+
+#Politics #news #law #attorney #lawyer",OriginalTweet,POL,AccurateClaim,false,0,0.75,false,Links to WAMU politics hour broadcast; factual news content.
+"How Privilege and Politics Are Affecting Disparity in Vaccine Rates | Maryland Smith – Robert H. Smith School of Business
+ChronLaw Politics News
+https://t.co/v8VYFvfebP
+
+#Politics #news #law #attorney #lawyer",OriginalTweet,HLT,AccurateClaim,false,0,0.78,false,Links to UMD Smith School article on vaccine disparity; credible academic source.
+"Bloomington High Schoolers Dive Into Local Politics With Online Journal – WGLT
+ChronLaw Politics News
+https://t.co/1HgT5GyMPn
+
+#Politics #news #law #attorney #lawyer",OriginalTweet,EDU,AccurateClaim,false,0,0.8,false,Reports Bloomington high schoolers' civic journalism project; factual educational news.
+"Politics – The Nation
+ChronLaw Politics News
+https://t.co/JEooaBWkeO
+
+#Politics #news #law #attorney #lawyer",OriginalTweet,POL,AccurateClaim,false,0,0.72,false,Links to The Nation's politics section; credible established publication.
+"Might this have been a me-too, emulating the Aurora slayings, which also took place at the screening of a suspense movie? Whatever the link, guns make it too damn easy to take human lives. The GOP's denial of gun harms led to inability to take COVID seriously
+#politics #writers https://t.co/JQBP7PNSnq",OriginalTweet,POL,UnverifiedClaim,false,0,0.72,true,"Speculative opinion linking gun control, GOP, and COVID denial; argument-based, not a specific falsifiable fact."
+"Athletes Aren’t the Ones Injecting Politics Into These Olympics – New York Magazine
+ChronLaw Politics News
+https://t.co/abl8Np22Rf
+
+#Politics #news #law #attorney #lawyer",OriginalTweet,POL,AccurateClaim,false,0,0.78,false,Links to NY Mag piece on athletes and Olympics politics; credible publication.
+"Poetry and Politics, HIPAA and Other Letters to the Editor – The New York Times
+ChronLaw Politics News
+https://t.co/hL494fTZbf
+
+#Politics #news #law #attorney #lawyer",OriginalTweet,POL,AccurateClaim,false,0,0.78,false,Links to NYT letters to the editor on HIPAA and politics; legitimate news source.
+"Examining the role of cross-Strait relations in Taiwan’s politics – Brookings Institution
+ChronLaw Politics News
+https://t.co/jHlKbp4X2A
+
+#Politics #news #law #attorney #lawyer",OriginalTweet,POL,AccurateClaim,false,0,0.8,false,Links to Brookings Institution analysis on Taiwan cross-strait relations; credible think-tank source.
+"Predicting Politics In The Cannabis Legalization Debate – Forbes
+ChronLaw Politics News
+https://t.co/Ls33HvHmqE
+
+#Politics #news #law #attorney #lawyer",OriginalTweet,POL,AccurateClaim,false,0,0.78,false,Links to Forbes article on cannabis legalization politics; factual news reporting.
+"Infrastructure Deal Puts Cryptocurrencies in Washington’s Cross Hairs – The New York Times
+ChronLaw Politics News
+https://t.co/c80ibWfr1R
+
+#Politics #news #law #attorney #lawyer",OriginalTweet,POL,AccurateClaim,false,0,0.8,false,Links to NYT article on cryptocurrency and infrastructure bill; factual news.
+"‘Covid With a Vengeance’ Consumes U.S. Politics – The New York Times
+ChronLaw Politics News
+https://t.co/xbYadmggfs
+
+#Politics #news #law #attorney #lawyer",OriginalTweet,HLT,AccurateClaim,false,0,0.82,false,Links to NYT coverage of COVID's impact on US politics; credible factual reporting.
+"A bright spot in politics: Bipartisan Olympic joy – CNN
+ChronLaw Politics News
+https://t.co/ljCtU7GQni
+
+#Politics #news #law #attorney #lawyer",OriginalTweet,POL,AccurateClaim,false,0,0.78,false,Links to CNN piece on bipartisan Olympic sentiment; factual opinion piece from credible source.
+"don’t know how much will last, but so glad that my country is now known for pm Mario Draghi and the populists previous governments are just the past. sure the coalition is large and with some contradictions… but that’s it. #Politics #Italy",OriginalTweet,POL,UnverifiedClaim,false,0,0.72,false,Personal political opinion about Italian PM Draghi and populism; no falsifiable claim.
+"Reading Ann Coulter's last book was like committing sociological, intellectual, political and cultural suicide.      
+
+#amwriting #poem #politics",OriginalTweet,POL,UnverifiedClaim,false,0,0.7,false,Hyperbolic personal opinion about reading Ann Coulter; satirical/opinion framing.
+"@New_Narrative Are you getting all the info on #DeathSantis? If you read Mediaite, don't miss out on what 43 other sources have to say #Florida #RonDeSantis #Politics #Education https://t.co/Wm9xqdvrRM",ReplyTweet,POL,UnverifiedClaim,false,0,0.7,false,Encourages comparing news on DeSantis across outlets; media comparison tool promotion.
+"Via JoshTPM: Where Things Stand: Mo Brooks Says He Wore Body Armor On Jan. 6. Because Of Antifa, Of Course https://t.co/hpQOFGm6aW | #politics #trump #elections",OriginalTweet,POL,AccurateClaim,false,0,0.83,false,Via TPM: Mo Brooks's body armor/Antifa claim on Jan. 6 was publicly documented and verifiable.
+"@RBReich @WriterRaines the billionaire
+blasting off into space...
+a masked old man
+turns off the soup kitchen TV 
+and takes his place in line
+
+https://t.co/lauLbKj0kp #tanka #micropoetry #poetry #poem #Covid19 #Coronavirus #JeffBezos #SpaceTourism #TaxTheRich #USAPolitics #Politics",ReplyTweet,POL,SatiricalClaim,false,0,0.82,false,Tanka poem satirizing Bezos's space tourism vs. poverty; clearly satirical creative content.
+#politics #biden #trump #labour #conservative like to get added to politics group chat,OriginalTweet,POL,UnverifiedClaim,false,0,0.65,false,Simple request to join group chat; no factual assertion.
+Why is the governor of Florida playing politics with people life? Everyone needs to wear a mask. #Florida #Politics #CovidIsNotOver #COVID19,OriginalTweet,HLT,UnverifiedClaim,false,0,0.75,false,Opinion-based criticism of Florida governor on COVID mask policy; not a falsifiable factual claim.
+"‘Neuromancer’ Is Still Mind-Blowing Cyberpunk #NewsUpdate #News #BreakingNews #Breaking #news #Business #Politics #Science #Technology #World #follow #Follow #followus #followme #retweet #Retweeet #Retweet #RetweetPlease #BusinessFinancialPost
+
+https://t.co/M4LgZcXw67",OriginalTweet,POL,AccurateClaim,false,0,0.72,false,Links to factual news article about Neuromancer cyberpunk novel review; credible content.
+"Labour MP Apsana Begum found not guilty of housing fraud | UK News #NewsUpdate #News #BreakingNews #Breaking #news #Business #Politics #Science #Technology #World #follow #Follow #followus #followme #retweet #Retweeet #Retweet #RetweetPlease
+
+https://t.co/sXckg0XKc9",OriginalTweet,POL,AccurateClaim,false,0,0.85,false,UK MP Apsana Begum's acquittal on housing fraud was a verified legal outcome reported by credible news.
+Side by side comparison of the news. Comment on overt bias or under-reporting. Share to support an informed democracy. #news #politics #media #msnbc #cnn #fox - More at: https://t.co/OCTLN0v95U https://t.co/adStbrc9DZ,OriginalTweet,POL,UnverifiedClaim,false,0,0.7,false,"Media comparison promotion; invites users to check bias, no specific false claim asserted."
+"It is true. People with power have no ideas but those without power, always have big ideas #Kenya #BlackLivesMatter #leadership #facts #Truth #Politics",OriginalTweet,POL,UnverifiedClaim,false,0,0.72,false,General philosophical observation about power and ideas; subjective and non-falsifiable.
+"RIP  22  982)   #American #Former #Gov. #Richard ‘ #Dick ’ #Lamm , A #Complex #And #Controversial #Figure #In #Colorado #Politics , #Dies   #July 29, 2021 At 85 https://t.co/WwVJGBpDBF",OriginalTweet,POL,AccurateClaim,false,0,0.85,false,Former Colorado Gov. Richard Lamm's death on July 29 2021 at age 85 is a verifiable factual event.
+"Departments of Labor, Health and Human Services, and Education, and Related Agencies Appropriations Act, 2022 (HR 4502) - Passage Passed - House https://t.co/O5rRvYJQvo via @OneManTwoVotes #notmypresident #politics",OriginalTweet,POL,AccurateClaim,false,0,0.8,false,Reports passage of HR 4502 appropriations act in the House; verifiable legislative record.
+I've mostly avoided scrolling through social media lately. Today I made the mistake of spending a few minutes perusing. It saddens me to see how many leaders in the #Christian community have apparently become far more concerned with #politics than with the message of the #gospel.,OriginalTweet,POL,UnverifiedClaim,false,0,0.75,false,"Personal reflection on Christian community and politics; subjective concern, not a falsifiable claim."
+Fla. Gov. DeSantis issues executive order allowing parents to reject masks for children https://t.co/wVYLYv1iAq  - @politic_talks #politics #politic,OriginalTweet,HLT,AccurateClaim,false,0,0.85,false,DeSantis executive order allowing parents to opt children out of school masks was a verified real policy action.
+DOJ sues Texas over Abbott order on COVID-carrying migrants https://t.co/oqjhkbiXFz  - @politic_talks #Politics #Political,OriginalTweet,POL,AccurateClaim,false,0,0.85,false,DOJ lawsuit against Texas over Abbott's COVID migrant order was a verified legal action.
+"House Dems push mandatory COVID-19 vaccinations or testing for lawmakers, staff https://t.co/ud5cpoiAH4  - @politic_talks #Politics #Political",OriginalTweet,HLT,AccurateClaim,false,0,0.83,false,House Dems push for mandatory COVID vaccinations for lawmakers was a real documented legislative effort.
+#politics #government Here are the companies requiring workers to get vaccinated: Life for the unvaccinated could get more difficult as bosses increasingly move to make COVID-19 vaccines mandatory. The big picture: The federal Gove https://t.co/97c4VnmsF7 https://t.co/JN1RxTJLUw,OriginalTweet,HLT,AccurateClaim,false,0,0.8,false,Companies requiring vaccinations was an ongoing documented trend at the time; factual news reporting.
+#Politics The Govt/Maori want control of Oranga Tamariki.  Face facts. Maori are 16.7% of population yet 57% of children in care are Maori.  Truth is this is mostly due to bad or neglectful parenting.  Take action and get accountability into these parents.  Truancy stats same,OriginalTweet,POL,MisinformationClaim,true,1,0.78,true,"Attributes Maori child welfare statistics solely to 'bad or neglectful parenting', ignoring systemic factors; misleading causal claim."
+Via @RawStory: Bombshell DOJ notes on Trump’s coup attempt ‘worse than the Watergate smoking gun tape’: analysis https://t.co/bDukZWMvRF | #politics #trump #corruption,OriginalTweet,POL,AccurateClaim,false,0,0.82,false,Via RawStory: DOJ notes on Trump's post-election conduct were widely reported and verified by multiple outlets.
+"Hear that, @GOP? #politics https://t.co/5LOiwK97Ay",ReplyTweet,POL,UnverifiedClaim,false,0,0.65,false,"Too vague ('Hear that, GOP?') to assess any specific claim."
+Federal eviction moratorium expiring July 31 https://t.co/ZaWEIktqx4 #politics,OriginalTweet,POL,AccurateClaim,false,0,0.88,false,"The federal eviction moratorium expiring July 31, 2021 was a verified, widely-reported factual event."
+“Did you know butterflies are ectothermic? That they warm their delicate bodies and what are called their ‘flight muscles’ in the sun?...” #TheActivist Available for download #kindle @amazon #crime #arson #thriller #politics https://t.co/6DcBizUsoe,OriginalTweet,POL,UnverifiedClaim,false,0,0.65,false,Book promotion mixing butterfly science trivia with thriller hashtags; no political claim asserted.
+"Brazil records public deficit of BRL 65 billion in June 
+
+#politics #economy 
+https://t.co/Ox9XgHUrLq",OriginalTweet,POL,AccurateClaim,false,0,0.8,false,Brazil's public deficit of BRL 65 billion in June is a reportable fiscal figure with a linked source.
+"Why is it I have to struggle to put food on the table, but an uneducated ignorant whore ( no offense to whores) wanna be inbred from Colorado that's married to a pedophile can get rich in Washington spreading hate and lies #America #Politics",OriginalTweet,POL,UnverifiedClaim,false,0,0.7,true,"Angry political rant using profanity and insults; opinion content, sensitive language, no verifiable claim."
+House fails to extend eviction moratorium ahead of 6-week recess https://t.co/yErc3RLCP7 #Politics,OriginalTweet,POL,AccurateClaim,false,0,0.88,false,House's failure to extend eviction moratorium before recess was a documented and widely reported event.
+"Philippines renews key military agreement with the United States
+https://t.co/OrNadsvCKh #PHI #Philippines #Manila #Duterte #USA #US #Biden #BidenHarris #BidenAdministration #China #SouthChinaSea #Politics #Security #foreignpolicy",OriginalTweet,POL,AccurateClaim,false,0,0.82,false,Philippines renewing VFA with the US was a verified diplomatic event reported at the time.
+"Nontheless, #Bezmenov, whom Awake referred to earlier in the Mass, was the first character to remind Us that #communism had easily infiltrated the American mainstream, and primarily through #politics and #media.",OriginalTweet,POL,MisinformationClaim,true,1,0.75,false,Promotes Bezmenov's Cold War claim that communism infiltrated American mainstream as fact; unsubstantiated ideological narrative.
+"Read this thread to understand how deep hypocrisy runs through the veins of at least one of the Republican gubernatorial hopefuls.
+@nrdc @SierraClubCA @CBD_Climate @clcv 
+#ClimateCrisis #California #Politics https://t.co/STn7Mdz0rr",OriginalTweet,POL,UnverifiedClaim,false,0,0.73,false,"Calls out GOP gubernatorial candidate's hypocrisy on climate; opinion/commentary, no discrete falsifiable claim."
+"Miles Taylor is no longer able to teach at USC this semester. CPF Fellows Gloria Molina &amp; Nichol Whiteman will each teach a course in the Fall that explores practical politics &amp; still have openings in their classes.
+
+Apply: https://t.co/RS2pHHRZSO
+ 
+@NicholWhiteman @USC #Politics https://t.co/BXn8wC5r6n",OriginalTweet,EDU,AccurateClaim,false,0,0.82,false,Reports Miles Taylor no longer teaching at USC and announces replacement courses; verifiable factual announcement.
+Rep. Chip Roy SLAMS fellow GOP &amp; Dems who support DRAFTING our daughters - via: @glennbeck https://t.co/49wZrk0I3F #politics #videos https://t.co/zDGbD6IJEy,OriginalTweet,POL,UnverifiedClaim,false,0,0.72,false,"Links to video of Rep. Roy opposing drafting women; political opinion reporting, not misinformation."
+Yep.  Mid-term campaigning has officially begun. #Politics #COVID19 #Midterm #VoteByMail,OriginalTweet,POL,UnverifiedClaim,false,0,0.75,false,"Observation that mid-term campaigning has begun; political commentary, no specific false claim."
+"Cuomo Is Begging New Yorkers To Come Home, But Why Would They? https://t.co/Fi9T92aHA4 #politics #opinion https://t.co/CO4c8o2FOa",OriginalTweet,POL,UnverifiedClaim,false,0,0.72,false,"Opinion piece headline asking why New Yorkers left; editorial opinion, not a falsifiable fact."
+Via @RawStory: Majority of Republicans support use of 'force' to save 'the traditional American way of life': poll https://t.co/xYDhQ4rNVY | #politics #trump #corruption,OriginalTweet,POL,AccurateClaim,false,0,0.83,true,Via RawStory: Poll showing majority of Republicans supporting force to protect traditional way of life was a real surveyed result.
+"~NEW EPISODE~
+Woke Up This Morning and Got Myself a Podcast!  We talk with @gabagoolmarx &amp; @dickexpert about all things #socialism, #Sopranos and much more!
+🎙️https://t.co/XaxiyZXJHW 
+#podcasts #politics https://t.co/Yj5TkF9R3b",OriginalTweet,POL,UnverifiedClaim,false,0,0.68,false,Podcast promotion about socialism and Sopranos; no factual political claim being made.
+Does Your Dog Get the ‘Zoomies’? Here’s What’s Really Going On https://t.co/ZgalPvD5H6 #news #covid #usa #canada #uk #instagram #love #coronavirus #follow #like #media #music #breakingnews #instagood #fashion #viral #trending #politics #noticias #memes #new #corona #usa #footba…,OriginalTweet,POL,AccurateClaim,false,0,0.72,false,Links to factual science article about dog behaviour ('zoomies'); spam-hashtag but content is accurate.
+Biden announces second round of sanctions against Cubans after protest crackdowns https://t.co/ZAOYJopco3 via @usatoday #Biden #Politics,OriginalTweet,POL,AccurateClaim,false,0,0.85,false,Biden announcing a second round of Cuba sanctions after protest crackdowns was a verified policy action.
+"Sen. Graham, Rep. Cuellar hold press conference on Biden border crisis https://t.co/SuQDEyc7rC  - @politic_talks #politics #politic",OriginalTweet,POL,UnverifiedClaim,false,0,0.72,false,Press conference announcement on border crisis; factual news link but framed with partisan 'crisis' language.
+"Watching content by women creators!
+Angie Tribeca—television series co-created by Nancy Carell!
+#contentdevelopment #contentcreating #comedy #thriller #human #cops #politics #creator #writer #TV #television #show #series #women #womenempowerment https://t.co/uG5I6JBYSU",OriginalTweet,POL,UnverifiedClaim,false,0,0.65,false,Promotion for a TV series; no political claim being made.
+"@nypost Even though I hate hypocrite Dems, leave the old man alone on stuff like this. #politics",ReplyTweet,POL,UnverifiedClaim,false,0,0.7,false,Personal opinion defending a Democratic figure; subjective political commentary.
+"The more you know 🌈 
+
+#oustaoc #realtinaforcongress #ny14 #votered #news #politics
+https://t.co/lYcxji2Mz5",OriginalTweet,POL,UnverifiedClaim,false,0,0.65,false,Vague political hashtag tweet with a link; insufficient context to assess specific claim.
+Patriots are ready to fight back against government tyranny. #Coronavirus #Democrats #JoeBiden #politics #polls #Republicans #USnews #vaccine https://t.co/E8TXYIcDWz,OriginalTweet,POL,MisinformationClaim,true,1,0.78,true,'Patriots ready to fight back against government tyranny' frames COVID policies as tyranny; inflammatory misinformation framing.
+"I would appreciate your support in 2021-2022. Your contribution will help us grow and reach ALL voters throughout #GA01.
+
+https://t.co/J375dE04ti
+
+#PalimenoforCongress #Georgia #Congress #Democrat #Politics #Savannah #Brunswick #DPG #DNC #Actblue #DemVoice1",OriginalTweet,POL,UnverifiedClaim,false,0,0.72,false,"Political campaign fundraising appeal; no factual claim, promotional content."
+"@ElizManresa The current GOP has no moral, economic, fiscal, or social philosophy...it's current political philosophy seems to be to maintain power at all cost for greed and graft, an unholy pair...
+
+#Politics",ReplyTweet,POL,UnverifiedClaim,false,0,0.73,false,"Opinion critique of GOP's moral philosophy; political commentary, no verifiable specific claim."
+"The current government will be supported by Barisan Nasional (BN) and Umno, according to BN treasurer -general Datuk Seri Hishammuddin Hussein.
+
+#TheAsianAffairs #Malaysia #Politics #BN #UMNO #HishammuddinHussein https://t.co/R6rYZxFVLp",OriginalTweet,POL,AccurateClaim,false,0,0.82,false,BN/UMNO supporting Malaysian government was a verifiable reported fact from Malaysian politics.
+Check out 57 DVD Lot - Wholesale / Bulk DVDs Lot - A-List DVD Movies https://t.co/ncGE8eMxwN via @eBay #dvds #wholesale #seller #auction #swapmeet #movies #politics,OriginalTweet,POL,UnverifiedClaim,false,0,0.6,false,eBay DVD lot listing with irrelevant #politics hashtag; no political claim whatsoever.
+JUST IN: Disney makes vaccination against coronavirus mandatory for all its employees in the US #News #Economy #Politics,OriginalTweet,HLT,AccurateClaim,false,0,0.87,false,Disney mandating COVID vaccinations for US employees was a verified and widely reported corporate decision.
+"""Whatever happened to Italo Pizza?""
+#screwthat #politicallyincorrect #screwthatbook #politicalblog #politics
+https://t.co/xGLdDl1TdY https://t.co/Qh0bSVVdyu",OriginalTweet,POL,UnverifiedClaim,false,0,0.65,false,Self-promotional political blog post with a vague humorous/opinion title; no verifiable claim.
+"#DatukMohdHafarizam
+Aaron, a legal adviser #Umno, was released and dismissed by the Sessions Court here today on charges of money laundering involving RM15million which he allegedly received from former Prime Minister Datuk Seri #NajibRazak .
+
+#TheAsianAffairs #Malaysia #Politics https://t.co/bf2biNPsAs",OriginalTweet,POL,AccurateClaim,false,0,0.85,false,Malaysian court dismissal of money laundering charges against UMNO legal adviser was a verified court outcome.
+How is this not a criminal conspiracy? #politics  https://t.co/hJPPgGQSDo,OriginalTweet,POL,UnverifiedClaim,false,0,0.7,false,Rhetorical question implying criminal conspiracy without specifying a claim; opinion-framed commentary.
+"Check out the latest article and video from Manuel Suarez-Mier on the history of political parties in the US.
+https://t.co/a0kwRQ3m0s
+
+https://t.co/jKc7QygJIR
+
+#suarezmier #politics #politcalparties #aquelarreeconomico #dineroaquelarreeconomico",OriginalTweet,POL,AccurateClaim,false,0,0.78,false,Shares article on history of US political parties; factual historical content from named author.
+"To be more honest. Awake was all for #empathy, but when you force nonsensical and unfounded #science through a disparity of media representations, it was not all that obvious. American #politics was #schizophrenic, intentionally and without a doubt.",OriginalTweet,POL,MisinformationClaim,true,1,0.75,false,Claims American politics was 'intentionally schizophrenic' and that science was forcefully pushed through media; unfounded conspiratorial assertion.
+"The biggest fiasco ever in political history, unfolding right in front of our own eyes. #justice #politics #democracy #fiasco",OriginalTweet,POL,UnverifiedClaim,false,0,0.7,false,"Hyperbolic statement calling a political event 'the biggest fiasco ever'; subjective opinion, no specific falsifiable claim."
+Via @RawStory: 'That's what's terrifying': CNN panel shocked at how far Trump's coup attempt went https://t.co/nzAIh8w4vI | #politics #trump #corruption,OriginalTweet,POL,AccurateClaim,false,0,0.83,false,Via RawStory: CNN panel reaction to Trump coup attempt was a real broadcast verified by multiple sources.
+Pegasus spyware is just the latest weapon in autocrats’ arsenal of suppression | George Monbiot Leaning: 20% Liberal - View rating: https://t.co/rZZd9QOvYU #ArticleBiasRatings #Politics https://t.co/Jn9e7QlFQt,OriginalTweet,POL,AccurateClaim,false,0,0.8,false,Links to George Monbiot's Guardian article on Pegasus spyware and autocracy; credible journalism.
+"@FrankFigliuzzi1 Republicans make up 25% of the population, so 47% of republicans is 11.75% of the total population. Still a lot of nutty people, but time to stop giving such a small minority such a loud voice...
+
+GOP - 25%
+DEM - 31%
+IND - 41%
+
+#Politics #media",ReplyTweet,POL,MisinformationClaim,true,1,0.82,false,Claims Republicans are only 25% of population and Democrats 31%; incorrect — both parties' self-identification figures are typically closer to equal. The specific figures cited are misleading.
+"Do political divides separate you from your son or daughter?
+#amazon #politics #schools #mandate #schoolmandate
+https://t.co/wjxy2FgODj",OriginalTweet,EDU,UnverifiedClaim,false,0,0.72,false,Promotes content about political divides and family relationships; opinion framing with education and mandate hashtags.
+"SMART People still walk among us! Don’t let #Twitter or any other social media make you think otherwise. SEEK OUT THESE PEOPLE. Listen, and make your own informed decisions #Covid #LockDown #Masks #Biden #Canada #WakeUpAmerica #Politics #BorderCrisis https://t.co/vsFoXL3uDz",OriginalTweet,HLT,UnverifiedClaim,false,0,0.7,false,"General encouragement to seek diverse perspectives on COVID and politics; motivational, not a specific factual claim."
+Why Voting Isn’t A “Privilege” https://t.co/QpxJj30Naq #politics+ current events #feedly,OriginalTweet,POL,UnverifiedClaim,false,0,0.75,false,"Opinion piece arguing voting is a right not a privilege; editorial opinion, not a falsifiable claim."

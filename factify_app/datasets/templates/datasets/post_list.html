@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Social Media Post List</title>
+</head>
+<body>
+    <h1>Scraped / Imported Social Media Posts</h1>
+
+    <nav>
+        <a href="/">Dashboard</a> |
+        <a href="/datasets/posts/">Posts</a> |
+        <a href="/annotation/">Annotation</a> |
+        <a href="/admin/">Admin</a>
+    </nav>
+
+    <hr>
+
+    {% for post in posts %}
+        <div>
+            <h3>
+                <a href="{% url 'post_detail' post.pk %}">
+                    {{ post.post_id }}
+                </a>
+            </h3>
+
+            <p>{{ post.post_text|truncatewords:35 }}</p>
+
+            <small>
+                Platform: {{ post.platform }} |
+                Domain: {{ post.domain }} |
+                Claim Type: {{ post.claim_type }} |
+                Post Type: {{ post.post_type }} |
+                Misinformation: {{ post.is_misinformation }}
+            </small>
+
+            {% if post.information_label %}
+                <p>
+                    <strong>Label:</strong> {{ post.information_label.label }}
+                    |
+                    <strong>Confidence:</strong> {{ post.information_label.confidence }}
+                </p>
+            {% endif %}
+        </div>
+        <hr>
+    {% empty %}
+        <p>No social media posts available yet.</p>
+    {% endfor %}
+
+    {% if page_obj.paginator.num_pages > 1 %}
+        <nav>
+            {% if page_obj.has_previous %}
+                <a href="?page=1">First</a> |
+                <a href="?page={{ page_obj.previous_page_number }}">Previous</a> |
+            {% endif %}
+
+            Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+
+            {% if page_obj.has_next %}
+                | <a href="?page={{ page_obj.next_page_number }}">Next</a>
+                | <a href="?page={{ page_obj.paginator.num_pages }}">Last</a>
+            {% endif %}
+        </nav>
+    {% endif %}
+</body>
+</html>
