@@ -10,7 +10,18 @@
         <a href="/">Dashboard</a> |
         <a href="/datasets/posts/">Posts</a> |
         <a href="/annotation/">Annotation</a> |
-        <a href="/admin/">Admin</a>
+        <a href="/mlmodel/predict/">BERT Prediction</a> |
+        <a href="/admin/">Admin</a> |
+        {% if user.is_authenticated %}
+            Logged in as {{ user.username }} |
+            <form method="post" action="/admin/logout/" style="display: inline;">
+                {% csrf_token %}
+                <button type="submit">Logout</button>
+            </form>
+        {% else %}
+            Logged out |
+            <a href="/admin/login/?next={{ request.path }}">Login</a>
+        {% endif %}
     </nav>
 
     <hr>
@@ -32,9 +43,13 @@
                 <p>No label assigned.</p>
             {% endif %}
 
-            <a href="{% url 'annotate_post' post.pk %}">
-                Edit Annotation
-            </a>
+            {% if user.is_staff %}
+                <a href="{% url 'annotate_post' post.pk %}">
+                    Edit Annotation
+                </a>
+            {% else %}
+                <p>Annotation editing is restricted to staff users.</p>
+            {% endif %}
         </div>
         <hr>
     {% empty %}

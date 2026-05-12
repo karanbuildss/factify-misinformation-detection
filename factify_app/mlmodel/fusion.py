@@ -107,20 +107,57 @@ def calculate_hybrid_score(
     bert_misinformation_probability,
     graph_score,
     gat_probability=None,
+    claim_evidence=None,
 ):
-    if gat_probability is None:
+    claim_probability = None
+    if claim_evidence and claim_evidence.get("matched"):
+        if claim_evidence.get("label") == "misinformation":
+            claim_probability = float(claim_evidence.get("score", 0.0))
+        elif claim_evidence.get("label") == "accurate":
+            claim_probability = 1.0 - float(claim_evidence.get("score", 0.0))
+
+    if claim_probability is not None and gat_probability is not None:
         hybrid_score = (
-            0.70 * bert_misinformation_probability
-            + 0.30 * graph_score
+            0.45 * bert_misinformation_probability
+            + 0.20 * graph_score
+            + 0.20 * gat_probability
+            + 0.15 * claim_probability
         )
-    else:
+    elif claim_probability is not None:
+        hybrid_score = (
+            0.55 * bert_misinformation_probability
+            + 0.25 * graph_score
+            + 0.20 * claim_probability
+        )
+    elif gat_probability is not None:
         hybrid_score = (
             0.55 * bert_misinformation_probability
             + 0.20 * graph_score
             + 0.25 * gat_probability
         )
+    else:
+        hybrid_score = (
+            0.70 * bert_misinformation_probability
+            + 0.30 * graph_score
+        )
 
     return clamp(hybrid_score)
+
+
+def apply_claim_evidence_override(hybrid_score, claim_evidence):
+    if not claim_evidence or not claim_evidence.get("matched"):
+        return hybrid_score
+
+    evidence_score = float(claim_evidence.get("score", 0.0))
+    evidence_label = claim_evidence.get("label")
+
+    if evidence_label == "misinformation" and evidence_score >= 0.90:
+        return max(hybrid_score, 0.72)
+
+    if evidence_label == "accurate" and evidence_score <= 0.15:
+        return min(hybrid_score, 0.28)
+
+    return hybrid_score
 
 
 def get_final_label(hybrid_score, threshold=0.5):
@@ -138,6 +175,7 @@ def run_hybrid_fusion(
     lime_explanation,
     graph_context=None,
     gat_probability=None,
+    claim_evidence=None,
 ):
     graph_score = calculate_graph_score(
         text=text,
@@ -153,10 +191,23 @@ def run_hybrid_fusion(
             + 0.4 * graph_context_score
         )
 
+    if claim_evidence and claim_evidence.get("matched"):
+        evidence_score = float(claim_evidence.get("score", 0.0))
+        if claim_evidence.get("label") == "misinformation":
+            graph_score = clamp(0.65 * graph_score + 0.35 * evidence_score)
+        elif claim_evidence.get("label") == "accurate":
+            graph_score = clamp(0.75 * graph_score + 0.25 * evidence_score)
+
     hybrid_score = calculate_hybrid_score(
         bert_misinformation_probability=bert_misinformation_probability,
         graph_score=graph_score,
         gat_probability=gat_probability,
+        claim_evidence=claim_evidence,
+    )
+
+    hybrid_score = apply_claim_evidence_override(
+        hybrid_score=hybrid_score,
+        claim_evidence=claim_evidence,
     )
 
     final_label = get_final_label(hybrid_score)
@@ -167,5 +218,5 @@ def run_hybrid_fusion(
         "final_label": final_label,
         "graph_context": graph_context or {},
         "gat_probability": gat_probability,
+        "claim_evidence": claim_evidence or {},
     }
-

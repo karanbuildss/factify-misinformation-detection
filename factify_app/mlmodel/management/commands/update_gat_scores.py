@@ -6,6 +6,7 @@ from django.conf import settings
 from django.core.management.base import BaseCommand
 from torch.nn import functional as F
 
+from mlmodel.claim_evidence import detect_claim_evidence
 from mlmodel.fusion import run_hybrid_fusion
 from mlmodel.gat import FactifyGAT
 from mlmodel.models import PredictionRecord
@@ -76,6 +77,7 @@ class Command(BaseCommand):
             gat_misinfo_probability = probabilities[node_index][1].item()
             gat_label_id = torch.argmax(probabilities[node_index]).item()
             gat_label = ID_TO_LABEL.get(gat_label_id, "unverified")
+            claim_evidence = record.claim_evidence or detect_claim_evidence(record.input_text)
 
             fusion_result = run_hybrid_fusion(
                 text=record.input_text,
@@ -84,8 +86,12 @@ class Command(BaseCommand):
                 entities=record.extracted_entities,
                 lime_explanation=record.lime_explanation,
                 gat_probability=gat_misinfo_probability,
+                claim_evidence=claim_evidence,
             )
 
+            record.claim_evidence = claim_evidence
+            record.claim_evidence_score = claim_evidence.get("score", 0.0)
+            record.claim_evidence_label = claim_evidence.get("label", "")
             record.gat_probability = gat_misinfo_probability
             record.gat_label = gat_label
             record.graph_score = fusion_result["graph_score"]
@@ -93,6 +99,9 @@ class Command(BaseCommand):
             record.final_label = fusion_result["final_label"]
             record.save(
                 update_fields=[
+                    "claim_evidence",
+                    "claim_evidence_score",
+                    "claim_evidence_label",
                     "gat_probability",
                     "gat_label",
                     "graph_score",

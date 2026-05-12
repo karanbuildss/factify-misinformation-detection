@@ -4,10 +4,12 @@ from functools import lru_cache
 
 import torch
 from django.conf import settings
+from django.contrib.auth.decorators import login_required
 from django.shortcuts import render
 
 from .models import PredictionRecord
 from .fusion import run_hybrid_fusion
+from .claim_evidence import detect_claim_evidence
 
 
 from transformers import BertForSequenceClassification, BertTokenizerFast
@@ -141,37 +143,87 @@ def explain_prediction(text, result):
 
     if result["label"] == "misinformation":
         claim_hint = "The post contains language patterns associated with disputed or misleading claims."
-        label_class = "MisinformationLabel"
     else:
         claim_hint = "The post contains language patterns associated with factual or institutionally supported claims."
-        label_class = "AccurateLabel"
 
     return {
         "review_status": review_status,
         "domain": matched_domain,
         "claim_hint": claim_hint,
         "highlighted_cues": highlighted_cues,
-        "ontology_mapping": [
-            "SocialMediaPost -> hasInformationLabel -> " + label_class,
-            "InformationLabel -> generatedBy -> BERTModel",
-            "SocialMediaPost -> belongsToDomain -> " + matched_domain + "Domain",
-            "BERTModel -> hasConfidenceScore -> " + f"{confidence:.4f}",
-        ],
+        "ontology_mapping": [],
         "limitations": (
-            "This is a model-generated explanation based on learned text patterns. "
-            "It is not external fact-check evidence yet."
+            "The BERT label is a text-model prediction. The final label is produced "
+            "by hybrid fusion using BERT probability, claim evidence, and graph score."
         ),
     }
 
+
+def build_ontology_mapping(result):
+    domain = result["explanation"]["domain"]
+    bert_label = result["label"]
+    final_label = result["fusion"]["final_label"]
+    claim_evidence = result.get("claim_evidence", {})
+
+    bert_label_node = (
+        "BERTMisinformationLabel"
+        if bert_label == "misinformation"
+        else "BERTAccurateLabel"
+    )
+    final_label_node = (
+        "FinalMisinformationLabel"
+        if final_label == "misinformation"
+        else "FinalAccurateLabel"
+    )
+
+    mapping = [
+        "SocialMediaPost -> hasClaim -> ExtractedClaim",
+        "SocialMediaPost -> belongsToDomain -> " + domain + "Domain",
+        "InformationLabel -> generatedBy -> BERTModel",
+        "BERTModel -> predictsInitialLabel -> " + bert_label_node,
+        "BERTModel -> hasConfidenceScore -> " + f"{result['confidence']:.4f}",
+    ]
+
+    if claim_evidence.get("matched"):
+        mapping.extend(
+            [
+                "ExtractedClaim -> hasClaimEvidence -> " + claim_evidence["theme"],
+                claim_evidence["theme"] + " -> evidenceLabel -> " + claim_evidence["label"],
+                claim_evidence["theme"] + " -> evidenceScore -> " + f"{claim_evidence['score']:.4f}",
+            ]
+        )
+    else:
+        mapping.append("ExtractedClaim -> hasClaimEvidence -> NoMatchedClaimEvidence")
+
+    mapping.extend(
+        [
+            "InformationLabel -> hasFusionDecision -> HybridFusion",
+            "HybridFusion -> usesTextModel -> BERTModel",
+            "HybridFusion -> usesClaimEvidence -> ClaimEvidence",
+            "HybridFusion -> usesGraphScore -> " + f"{result['fusion']['graph_score']:.4f}",
+            "HybridFusion -> hasHybridScore -> " + f"{result['fusion']['hybrid_score']:.4f}",
+            "HybridFusion -> hasFinalLabel -> " + final_label_node,
+        ]
+    )
+
+    return mapping
+
 def build_kg_preview(text, result):
     domain = result["explanation"]["domain"]
-    label = result["label"]
+    bert_label = result["label"]
+    final_label = result["fusion"]["final_label"] if "fusion" in result else result["label"]
     confidence = result["confidence"]
+    claim_evidence = result.get("claim_evidence", {})
 
-    label_node = (
-        "MisinformationLabel"
-        if label == "misinformation"
-        else "AccurateLabel"
+    bert_label_node = (
+        "BERTMisinformationLabel"
+        if bert_label == "misinformation"
+        else "BERTAccurateLabel"
+    )
+    final_label_node = (
+        "FinalMisinformationLabel"
+        if final_label == "misinformation"
+        else "FinalAccurateLabel"
     )
 
     domain_node = f"{domain}Domain"
@@ -194,8 +246,26 @@ def build_kg_preview(text, result):
         },
         {
             "type": "InformationLabel",
-            "name": label_node,
-            "description": f"{label} with confidence {confidence:.4f}",
+            "name": "BERTInformationLabel",
+            "description": f"BERT initial label: {bert_label} with confidence {confidence:.4f}",
+        },
+        {
+            "type": "InformationLabel",
+            "name": bert_label_node,
+            "description": f"Initial BERT label: {bert_label}",
+        },
+        {
+            "type": "HybridFusion",
+            "name": "HybridFusionDecision",
+            "description": (
+                "Combines BERT probability, claim evidence, graph score, "
+                f"and optional GAT score. Final label: {final_label}"
+            ),
+        },
+        {
+            "type": "InformationLabel",
+            "name": final_label_node,
+            "description": f"Final hybrid label: {final_label}",
         },
         {
             "type": "MLModel",
@@ -208,6 +278,15 @@ def build_kg_preview(text, result):
             "description": "Local word-importance explanation",
         },
     ]
+
+    if claim_evidence.get("matched"):
+        nodes.append(
+            {
+                "type": "ClaimEvidence",
+                "name": claim_evidence["theme"],
+                "description": claim_evidence["explanation"],
+            }
+        )
 
     relationships = [
         {
@@ -223,12 +302,32 @@ def build_kg_preview(text, result):
         {
             "source": "UserInputPost",
             "relation": "HAS_INFORMATION_LABEL",
-            "target": label_node,
+            "target": "BERTInformationLabel",
         },
         {
-            "source": label_node,
+            "source": "BERTInformationLabel",
             "relation": "GENERATED_BY",
             "target": "BERTModel",
+        },
+        {
+            "source": "BERTModel",
+            "relation": "PREDICTS_INITIAL_LABEL",
+            "target": bert_label_node,
+        },
+        {
+            "source": "BERTInformationLabel",
+            "relation": "HAS_FUSION_DECISION",
+            "target": "HybridFusionDecision",
+        },
+        {
+            "source": "HybridFusionDecision",
+            "relation": "USES_TEXT_MODEL",
+            "target": "BERTModel",
+        },
+        {
+            "source": "HybridFusionDecision",
+            "relation": "HAS_FINAL_LABEL",
+            "target": final_label_node,
         },
         {
             "source": "BERTModel",
@@ -236,6 +335,22 @@ def build_kg_preview(text, result):
             "target": "LIMEExplanation",
         },
     ]
+
+    if claim_evidence.get("matched"):
+        relationships.append(
+            {
+                "source": "ExtractedClaim",
+                "relation": "HAS_CLAIM_EVIDENCE",
+                "target": claim_evidence["theme"],
+            }
+        )
+        relationships.append(
+            {
+                "source": "HybridFusionDecision",
+                "relation": "USES_CLAIM_EVIDENCE",
+                "target": claim_evidence["theme"],
+            }
+        )
 
     return {
         "nodes": nodes,
@@ -346,11 +461,11 @@ def predict_with_bert(text):
 
     claim_text = extract_claim_text(text)
     entities = extract_entities(text)
+    claim_evidence = detect_claim_evidence(text)
 
     result["claim_text"] = claim_text
     result["extracted_entities"] = entities
-
-    result["kg_preview"] = build_kg_preview(text, result)
+    result["claim_evidence"] = claim_evidence
 
     fusion_result = run_hybrid_fusion(
         text=text,
@@ -358,9 +473,12 @@ def predict_with_bert(text):
         domain=result["explanation"]["domain"],
         entities=entities,
         lime_explanation=result["lime_explanation"],
+        claim_evidence=claim_evidence,
     )
 
     result["fusion"] = fusion_result
+    result["explanation"]["ontology_mapping"] = build_ontology_mapping(result)
+    result["kg_preview"] = build_kg_preview(text, result)
 
 
     bert_embedding = get_bert_embedding(text)
@@ -378,6 +496,9 @@ def predict_with_bert(text):
         bert_embedding=bert_embedding,
         kg_nodes=result["kg_preview"]["nodes"],
         kg_relationships=result["kg_preview"]["relationships"],
+        claim_evidence=claim_evidence,
+        claim_evidence_score=claim_evidence.get("score", 0.0),
+        claim_evidence_label=claim_evidence.get("label", ""),
         graph_score=fusion_result["graph_score"],
         hybrid_score=fusion_result["hybrid_score"],
         final_label=fusion_result["final_label"],
@@ -393,6 +514,7 @@ def predict_with_bert(text):
 
 
 
+@login_required(login_url="/admin/login/")
 def predict_view(request):
     result = None
     input_text = ""

@@ -103,6 +103,11 @@ class Command(BaseCommand):
             FOR (e:Entity)
             REQUIRE e.name IS UNIQUE
             """,
+            """
+            CREATE CONSTRAINT factify_claim_evidence_id IF NOT EXISTS
+            FOR (ce:ClaimEvidence)
+            REQUIRE ce.record_id IS UNIQUE
+            """,
         ]
 
         for query in constraints:
@@ -141,6 +146,8 @@ class Command(BaseCommand):
                 label.bert_accurate_probability = $accurate_probability,
                 label.bert_misinformation_probability = $misinformation_probability,
                 label.graph_score = $graph_score,
+                label.claim_evidence_score = $claim_evidence_score,
+                label.claim_evidence_label = $claim_evidence_label,
                 label.hybrid_score = $hybrid_score,
                 label.final_label = $final_label,
                 label.graph_embedding = $graph_embedding
@@ -149,6 +156,9 @@ class Command(BaseCommand):
             SET fusion.text_embedding_source = "BERT_CLS",
                 fusion.graph_embedding_source = "Neo4jGraphContext",
                 fusion.bert_misinformation_probability = $misinformation_probability,
+                fusion.claim_evidence_score = $claim_evidence_score,
+                fusion.claim_evidence_label = $claim_evidence_label,
+                fusion.claim_evidence_theme = $claim_evidence_theme,
                 fusion.graph_score = $graph_score,
                 fusion.gat_probability = $gat_probability,
                 fusion.gat_label = $gat_label,
@@ -164,11 +174,20 @@ class Command(BaseCommand):
             SET xai.method = $xai_method,
                 xai.lime_explanation = $lime_explanation
 
+            MERGE (claimEvidence:ClaimEvidence {record_id: $record_id})
+            SET claimEvidence.matched = $claim_evidence_matched,
+                claimEvidence.theme = $claim_evidence_theme,
+                claimEvidence.label = $claim_evidence_label,
+                claimEvidence.score = $claim_evidence_score,
+                claimEvidence.explanation = $claim_evidence_explanation
+
             MERGE (post)-[:HAS_CLAIM]->(claim)
             MERGE (post)-[:BELONGS_TO_DOMAIN]->(domain)
             MERGE (post)-[:HAS_INFORMATION_LABEL]->(label)
+            MERGE (claim)-[:HAS_CLAIM_EVIDENCE]->(claimEvidence)
             MERGE (label)-[:GENERATED_BY]->(model)
             MERGE (label)-[:HAS_FUSION_DECISION]->(fusion)
+            MERGE (fusion)-[:USES_CLAIM_EVIDENCE]->(claimEvidence)
             MERGE (fusion)-[:USES_TEXT_MODEL]->(model)
             MERGE (model)-[:EXPLAINED_BY]->(xai)
             """,
@@ -181,6 +200,11 @@ class Command(BaseCommand):
             confidence=record.confidence,
             accurate_probability=record.accurate_probability,
             misinformation_probability=record.misinformation_probability,
+            claim_evidence_matched=record.claim_evidence.get("matched", False),
+            claim_evidence_theme=record.claim_evidence.get("theme", ""),
+            claim_evidence_label=record.claim_evidence_label,
+            claim_evidence_score=record.claim_evidence_score,
+            claim_evidence_explanation=record.claim_evidence.get("explanation", ""),
             graph_score=record.graph_score,
             gat_probability=record.gat_probability,
             gat_label=record.gat_label,

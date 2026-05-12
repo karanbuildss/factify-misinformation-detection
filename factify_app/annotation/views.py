@@ -1,3 +1,4 @@
+from django.contrib.admin.views.decorators import staff_member_required
 from django.core.paginator import Paginator
 from django.shortcuts import render, get_object_or_404, redirect
 
@@ -24,6 +25,7 @@ def annotation_list(request):
     return render(request, "annotation/annotation_list.html", context)
 
 
+@staff_member_required(login_url="/admin/login/")
 def annotate_post(request, pk):
     post = get_object_or_404(SocialMediaPost, pk=pk)
 

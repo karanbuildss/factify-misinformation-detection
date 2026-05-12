@@ -6,6 +6,7 @@ playwright>=1.40.0
 # Optional: Data analysis and export
 pandas>=2.0.0
 openpyxl>=3.1.0  # For Excel export
+spacy>=3.7.0  # Claim evidence preprocessing for Factify
 
 # Optional: Enhanced logging
 colorama>=0.4.6  # For colored terminal output

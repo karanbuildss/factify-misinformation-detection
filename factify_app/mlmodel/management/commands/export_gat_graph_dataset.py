@@ -16,6 +16,7 @@ NODE_TYPE_INDEX = {
     "XAIExplanation": 5,
     "HybridFusion": 6,
     "Entity": 7,
+    "ClaimEvidence": 8,
 }
 
 EDGE_TYPE_INDEX = {
@@ -27,6 +28,8 @@ EDGE_TYPE_INDEX = {
     "MENTIONS_ENTITY": 5,
     "HAS_FUSION_DECISION": 6,
     "USES_TEXT_MODEL": 7,
+    "HAS_CLAIM_EVIDENCE": 8,
+    "USES_CLAIM_EVIDENCE": 9,
 }
 
 LABEL_TO_ID = {
@@ -192,9 +195,12 @@ class Command(BaseCommand):
         numeric_features = [
             float(properties.get("bert_misinformation_probability", 0.0) or 0.0),
             float(properties.get("graph_score", 0.0) or 0.0),
+            float(properties.get("claim_evidence_score", 0.0) or properties.get("score", 0.0) or 0.0),
             float(properties.get("hybrid_score", 0.0) or 0.0),
             1.0 if properties.get("final_label") == "misinformation" else 0.0,
             1.0 if properties.get("value") == "misinformation" else 0.0,
+            1.0 if properties.get("claim_evidence_label") == "misinformation" else 0.0,
+            1.0 if properties.get("label") == "misinformation" else 0.0,
         ]
 
         graph_embedding = properties.get("graph_embedding") or []

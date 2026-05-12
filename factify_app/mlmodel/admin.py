@@ -10,6 +10,8 @@ class PredictionRecordAdmin(admin.ModelAdmin):
         "predicted_label",
         "confidence",
         "detected_domain",
+        "claim_evidence_label",
+        "claim_evidence_score",
         "hybrid_score",
         "final_label",
         "created_at",
@@ -19,11 +21,13 @@ class PredictionRecordAdmin(admin.ModelAdmin):
         "claim_text",
         "predicted_label",
         "detected_domain",
+        "claim_evidence_label",
     )
     list_filter = (
         "predicted_label",
         "final_label",
         "detected_domain",
+        "claim_evidence_label",
         "xai_method",
         "created_at",
     )

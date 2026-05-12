@@ -29,6 +29,14 @@ class PredictionRecord(models.Model):
     kg_nodes = models.JSONField(default=list, blank=True)
     kg_relationships = models.JSONField(default=list, blank=True)
 
+    claim_evidence = models.JSONField(default=dict, blank=True)
+    claim_evidence_score = models.FloatField(default=0.0)
+    claim_evidence_label = models.CharField(
+        max_length=50,
+        choices=LABEL_CHOICES,
+        blank=True,
+    )
+
     graph_embedding = models.JSONField(default=list, blank=True)
     graph_score = models.FloatField(null=True, blank=True)
     gat_probability = models.FloatField(null=True, blank=True)

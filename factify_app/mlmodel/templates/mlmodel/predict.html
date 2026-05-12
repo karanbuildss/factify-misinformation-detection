@@ -15,7 +15,17 @@
         <a href="/datasets/posts/">Posts</a> |
         <a href="/annotation/">Annotation</a> |
         <a href="/mlmodel/predict/">BERT Prediction</a> |
-        <a href="/admin/">Admin</a>
+        <a href="/admin/">Admin</a> |
+        {% if user.is_authenticated %}
+            Logged in as {{ user.username }} |
+            <form method="post" action="/admin/logout/" style="display: inline;">
+                {% csrf_token %}
+                <button type="submit">Logout</button>
+            </form>
+        {% else %}
+            Logged out |
+            <a href="/admin/login/?next={{ request.path }}">Login</a>
+        {% endif %}
     </nav>
 
     <hr>
@@ -73,6 +83,24 @@
     <strong>Graph-Based Score:</strong>
     {{ result.fusion.graph_score|floatformat:4 }}
 </p>
+
+<p>
+    <strong>Claim Evidence:</strong>
+    {% if result.claim_evidence.matched %}
+        {{ result.claim_evidence.theme }}
+        ({{ result.claim_evidence.label }},
+        score {{ result.claim_evidence.score|floatformat:4 }})
+    {% else %}
+        No known claim-evidence rule matched.
+    {% endif %}
+</p>
+
+{% if result.claim_evidence.matched %}
+    <p>
+        <strong>Evidence Explanation:</strong>
+        {{ result.claim_evidence.explanation }}
+    </p>
+{% endif %}
 
 <p>
     <strong>GAT Graph Probability:</strong>
@@ -208,7 +236,20 @@
         <h3>Model Information</h3>
 
         <p>
-            Model: BERT fine-tuned for Factify misinformation classification
+            Text Model: Fine-tuned BERT sequence classifier
+        </p>
+        <p>
+            XAI Method: LIME word-importance explanation
+        </p>
+        <p>
+            Claim Evidence Layer: spaCy-assisted known-claim evidence matching
+        </p>
+        <p>
+            Graph Layer: Neo4j knowledge graph with optional GAT scoring after export
+        </p>
+        <p>
+            Final Decision: Hybrid fusion of BERT misinformation probability,
+            claim evidence, graph score, and optional GAT probability
         </p>
         <script>
     const kgNodes = JSON.parse(
