@@ -1,61 +1,101 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Social Media Post Detail</title>
-</head>
-<body>
-    <h1>Social Media Post Detail</h1>
+{% extends "base.html" %}
 
-    <nav>
-        <a href="/">Dashboard</a> |
-        <a href="/datasets/posts/">Posts</a> |
-        <a href="/annotation/">Annotation</a> |
-        <a href="/mlmodel/predict/">BERT Prediction</a> |
-        <a href="/admin/">Admin</a> |
-        {% if user.is_authenticated %}
-            Logged in as {{ user.username }} |
-            <form method="post" action="/admin/logout/" style="display: inline;">
-                {% csrf_token %}
-                <button type="submit">Logout</button>
-            </form>
-        {% else %}
-            Logged out |
-            <a href="/admin/login/?next={{ request.path }}">Login</a>
-        {% endif %}
-    </nav>
+{% block title %}Post Detail{% endblock %}
+{% block page_title %}Social Media Post Detail{% endblock %}
+{% block page_subtitle %}
+    <p class="page-subtitle">Review post metadata, ontology fields, and annotation details.</p>
+{% endblock %}
 
-    <hr>
+{% block content %}
+    <div class="row g-4">
+        <div class="col-xl-8">
+            <section class="panel-card p-4">
+                <div class="d-flex justify-content-between align-items-start gap-3 mb-3">
+                    <div>
+                        <div class="metric-label">Post ID</div>
+                        <h2 class="h4 mb-0">{{ post.post_id }}</h2>
+                    </div>
+                    {% if post.is_misinformation %}
+                        <span class="badge text-bg-danger">Misinformation</span>
+                    {% else %}
+                        <span class="badge text-bg-success">Not flagged</span>
+                    {% endif %}
+                </div>
 
-    <p><strong>Post ID:</strong> {{ post.post_id }}</p>
-    <p><strong>Platform:</strong> {{ post.platform }}</p>
-    <p><strong>Author:</strong> {{ post.author_username }}</p>
-    <p><strong>Display Name:</strong> {{ post.author_display_name }}</p>
+                <h3 class="h5">Text</h3>
+                <p class="post-text mb-0">{{ post.post_text }}</p>
+            </section>
 
-    <h2>Text</h2>
-    <p>{{ post.post_text }}</p>
+            {% if post.information_label %}
+                <section class="panel-card p-4 mt-4">
+                    <h2 class="h4 mb-3">Annotation</h2>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <div class="metric-card">
+                                <div class="metric-label">Label</div>
+                                <div class="metric-value text-capitalize">{{ post.information_label.label }}</div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="metric-card">
+                                <div class="metric-label">Confidence</div>
+                                <div class="metric-value">{{ post.information_label.confidence }}</div>
+                            </div>
+                        </div>
+                    </div>
 
-    <h2>Ontology Mapping</h2>
-    <p><strong>Post Type:</strong> {{ post.post_type }}</p>
-    <p><strong>Domain:</strong> {{ post.domain }}</p>
-    <p><strong>Claim Type:</strong> {{ post.claim_type }}</p>
-    <p><strong>Is Misinformation:</strong> {{ post.is_misinformation }}</p>
-    <p><strong>Sensitive Content:</strong> {{ post.sensitive_content }}</p>
+                    <dl class="row mt-4 mb-0">
+                        <dt class="col-sm-3">Annotator</dt>
+                        <dd class="col-sm-9">{{ post.information_label.annotator_name|default:"Not specified" }}</dd>
+                        <dt class="col-sm-3">Method</dt>
+                        <dd class="col-sm-9">{{ post.information_label.annotation_method|default:"Not specified" }}</dd>
+                        <dt class="col-sm-3">Rationale</dt>
+                        <dd class="col-sm-9">{{ post.information_label.annotation_notes|default:"No rationale available." }}</dd>
+                    </dl>
+                </section>
+            {% else %}
+                <section class="panel-card p-4 mt-4">
+                    <p class="text-muted mb-0">No annotation available.</p>
+                </section>
+            {% endif %}
+        </div>
 
-    <h2>Dataset Source</h2>
-    <p><strong>Source Type:</strong> {{ post.source_type }}</p>
-    <p><strong>Source Query:</strong> {{ post.source_query }}</p>
+        <div class="col-xl-4">
+            <section class="panel-card p-4">
+                <h2 class="h4 mb-3">Post Metadata</h2>
+                <dl class="mb-0">
+                    <dt>Platform</dt>
+                    <dd>{{ post.platform|default:"Unknown" }}</dd>
+                    <dt>Author</dt>
+                    <dd>{{ post.author_username|default:"Not available" }}</dd>
+                    <dt>Display Name</dt>
+                    <dd>{{ post.author_display_name|default:"Not available" }}</dd>
+                </dl>
+            </section>
 
-    {% if post.information_label %}
-        <h2>Annotation</h2>
-        <p><strong>Label:</strong> {{ post.information_label.label }}</p>
-        <p><strong>Confidence:</strong> {{ post.information_label.confidence }}</p>
-        <p><strong>Annotator:</strong> {{ post.information_label.annotator_name }}</p>
-        <p><strong>Method:</strong> {{ post.information_label.annotation_method }}</p>
+            <section class="panel-card p-4 mt-4">
+                <h2 class="h4 mb-3">Ontology Mapping</h2>
+                <dl class="mb-0">
+                    <dt>Post Type</dt>
+                    <dd>{{ post.post_type|default:"Unknown" }}</dd>
+                    <dt>Domain</dt>
+                    <dd>{{ post.domain|default:"Unknown" }}</dd>
+                    <dt>Claim Type</dt>
+                    <dd>{{ post.claim_type|default:"Unknown" }}</dd>
+                    <dt>Sensitive Content</dt>
+                    <dd>{{ post.sensitive_content }}</dd>
+                </dl>
+            </section>
 
-        <h3>Rationale</h3>
-        <p>{{ post.information_label.annotation_notes }}</p>
-    {% else %}
-        <p>No annotation available.</p>
-    {% endif %}
-</body>
-</html>
+            <section class="panel-card p-4 mt-4">
+                <h2 class="h4 mb-3">Dataset Source</h2>
+                <dl class="mb-0">
+                    <dt>Source Type</dt>
+                    <dd>{{ post.source_type|default:"Unknown" }}</dd>
+                    <dt>Source Query</dt>
+                    <dd>{{ post.source_query|default:"Unknown" }}</dd>
+                </dl>
+            </section>
+        </div>
+    </div>
+{% endblock %}

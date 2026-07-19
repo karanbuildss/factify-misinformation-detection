@@ -1,75 +1,76 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Annotation Review</title>
-</head>
-<body>
-    <h1>Annotation Review</h1>
+{% extends "base.html" %}
 
-    <nav>
-        <a href="/">Dashboard</a> |
-        <a href="/datasets/posts/">Posts</a> |
-        <a href="/annotation/">Annotation</a> |
-        <a href="/mlmodel/predict/">BERT Prediction</a> |
-        <a href="/admin/">Admin</a> |
-        {% if user.is_authenticated %}
-            Logged in as {{ user.username }} |
-            <form method="post" action="/admin/logout/" style="display: inline;">
-                {% csrf_token %}
-                <button type="submit">Logout</button>
-            </form>
-        {% else %}
-            Logged out |
-            <a href="/admin/login/?next={{ request.path }}">Login</a>
-        {% endif %}
-    </nav>
+{% block title %}Annotation Review{% endblock %}
+{% block page_title %}Annotation Review{% endblock %}
+{% block page_subtitle %}
+    <p class="page-subtitle">Review labels and manage human annotation for imported posts.</p>
+{% endblock %}
 
-    <hr>
-
-    {% for post in posts %}
-        <div>
-            <h3>{{ post.post_id }}</h3>
-            <p>{{ post.post_text|truncatewords:35 }}</p>
-
-            {% if post.information_label %}
-                <p>
-                    <strong>Current Label:</strong>
-                    {{ post.information_label.label }}
-                    |
-                    <strong>Confidence:</strong>
-                    {{ post.information_label.confidence }}
-                </p>
-            {% else %}
-                <p>No label assigned.</p>
-            {% endif %}
-
+{% block content %}
+    <section class="panel-card p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h4 mb-0">Posts For Review</h2>
             {% if user.is_staff %}
-                <a href="{% url 'annotate_post' post.pk %}">
-                    Edit Annotation
-                </a>
+                <span class="badge text-bg-success">Staff annotation enabled</span>
             {% else %}
-                <p>Annotation editing is restricted to staff users.</p>
+                <span class="badge text-bg-secondary">Read-only access</span>
             {% endif %}
         </div>
-        <hr>
-    {% empty %}
-        <p>No social media posts available for annotation.</p>
-    {% endfor %}
+
+        <div class="list-group list-group-flush">
+            {% for post in posts %}
+                <article class="list-group-item px-0 py-3">
+                    <div class="d-flex flex-column flex-xl-row justify-content-between gap-3">
+                        <div>
+                            <h3 class="h5 mb-2">{{ post.post_id }}</h3>
+                            <p class="mb-2">{{ post.post_text|truncatewords:38 }}</p>
+
+                            {% if post.information_label %}
+                                <span class="badge text-bg-light">
+                                    Current Label: {{ post.information_label.label }}
+                                </span>
+                                <span class="badge text-bg-light">
+                                    Confidence: {{ post.information_label.confidence }}
+                                </span>
+                            {% else %}
+                                <span class="badge text-bg-warning">No label assigned</span>
+                            {% endif %}
+                        </div>
+
+                        <div class="text-xl-end">
+                            {% if user.is_staff %}
+                                <a class="btn btn-outline-primary btn-sm" href="{% url 'annotate_post' post.pk %}">
+                                    Edit Annotation
+                                </a>
+                            {% else %}
+                                <span class="text-muted">Annotation editing is restricted to staff users.</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </article>
+            {% empty %}
+                <p class="text-muted mb-0">No social media posts available for annotation.</p>
+            {% endfor %}
+        </div>
+    </section>
 
     {% if page_obj.paginator.num_pages > 1 %}
-        <nav>
-            {% if page_obj.has_previous %}
-                <a href="?page=1">First</a> |
-                <a href="?page={{ page_obj.previous_page_number }}">Previous</a> |
-            {% endif %}
+        <nav class="mt-4">
+            <ul class="pagination">
+                {% if page_obj.has_previous %}
+                    <li class="page-item"><a class="page-link" href="?page=1">First</a></li>
+                    <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a></li>
+                {% endif %}
 
-            Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                <li class="page-item active">
+                    <span class="page-link">{{ page_obj.number }}</span>
+                </li>
 
-            {% if page_obj.has_next %}
-                | <a href="?page={{ page_obj.next_page_number }}">Next</a>
-                | <a href="?page={{ page_obj.paginator.num_pages }}">Last</a>
-            {% endif %}
+                {% if page_obj.has_next %}
+                    <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a></li>
+                    <li class="page-item"><a class="page-link" href="?page={{ page_obj.paginator.num_pages }}">Last</a></li>
+                {% endif %}
+            </ul>
         </nav>
     {% endif %}
-</body>
-</html>
+{% endblock %}

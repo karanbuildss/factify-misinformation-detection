@@ -18,6 +18,13 @@ class Command(BaseCommand):
         parser.add_argument("--hidden-dim", type=int, default=16)
         parser.add_argument("--learning-rate", type=float, default=0.01)
         parser.add_argument("--graph-data-dir", type=str, default=None)
+        parser.add_argument(
+            "--device",
+            type=str,
+            default="auto",
+            choices=["auto", "cuda", "cpu"],
+            help="Training device. Use cpu if the full graph does not fit in GPU memory.",
+        )
 
     def handle(self, *args, **options):
         graph_data_dir = options["graph_data_dir"] or os.path.join(
@@ -35,7 +42,14 @@ class Command(BaseCommand):
             )
             return
 
-        device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+        if options["device"] == "auto":
+            device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+        else:
+            device = torch.device(options["device"])
+
+        if device.type == "cuda":
+            torch.cuda.empty_cache()
+
         features = features.to(device)
         edge_index = edge_index.to(device)
 

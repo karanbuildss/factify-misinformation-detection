@@ -1,76 +1,78 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Social Media Post List</title>
-</head>
-<body>
-    <h1>Scraped / Imported Social Media Posts</h1>
+{% extends "base.html" %}
 
-    <nav>
-        <a href="/">Dashboard</a> |
-        <a href="/datasets/posts/">Posts</a> |
-        <a href="/annotation/">Annotation</a> |
-        <a href="/mlmodel/predict/">BERT Prediction</a> |
-        <a href="/admin/">Admin</a> |
-        {% if user.is_authenticated %}
-            Logged in as {{ user.username }} |
-            <form method="post" action="/admin/logout/" style="display: inline;">
-                {% csrf_token %}
-                <button type="submit">Logout</button>
-            </form>
-        {% else %}
-            Logged out |
-            <a href="/admin/login/?next={{ request.path }}">Login</a>
-        {% endif %}
-    </nav>
+{% block title %}Social Media Posts{% endblock %}
+{% block page_title %}Social Media Posts{% endblock %}
+{% block page_subtitle %}
+    <p class="page-subtitle">Browse scraped and imported posts used by Factify.</p>
+{% endblock %}
 
-    <hr>
-
-    {% for post in posts %}
-        <div>
-            <h3>
-                <a href="{% url 'post_detail' post.pk %}">
-                    {{ post.post_id }}
-                </a>
-            </h3>
-
-            <p>{{ post.post_text|truncatewords:35 }}</p>
-
-            <small>
-                Platform: {{ post.platform }} |
-                Domain: {{ post.domain }} |
-                Claim Type: {{ post.claim_type }} |
-                Post Type: {{ post.post_type }} |
-                Misinformation: {{ post.is_misinformation }}
-            </small>
-
-            {% if post.information_label %}
-                <p>
-                    <strong>Label:</strong> {{ post.information_label.label }}
-                    |
-                    <strong>Confidence:</strong> {{ post.information_label.confidence }}
-                </p>
+{% block content %}
+    <section class="panel-card p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h4 mb-0">Posts</h2>
+            {% if page_obj %}
+                <span class="badge rounded-pill badge-soft">
+                    Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                </span>
             {% endif %}
         </div>
-        <hr>
-    {% empty %}
-        <p>No social media posts available yet.</p>
-    {% endfor %}
+
+        <div class="list-group list-group-flush">
+            {% for post in posts %}
+                <article class="list-group-item px-0 py-3">
+                    <div class="d-flex flex-column flex-xl-row justify-content-between gap-2">
+                        <div>
+                            <h3 class="h5 mb-2">
+                                <a href="{% url 'post_detail' post.pk %}" class="text-decoration-none">
+                                    {{ post.post_id }}
+                                </a>
+                            </h3>
+                            <p class="mb-2">{{ post.post_text|truncatewords:38 }}</p>
+                            <div class="d-flex flex-wrap gap-2">
+                                <span class="badge text-bg-light">Platform: {{ post.platform }}</span>
+                                <span class="badge text-bg-light">Domain: {{ post.domain|default:"Unknown" }}</span>
+                                <span class="badge text-bg-light">Claim: {{ post.claim_type|default:"Unknown" }}</span>
+                                <span class="badge text-bg-light">Type: {{ post.post_type|default:"Unknown" }}</span>
+                                {% if post.is_misinformation %}
+                                    <span class="badge text-bg-danger">Misinformation</span>
+                                {% else %}
+                                    <span class="badge text-bg-success">Not flagged</span>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        {% if post.information_label %}
+                            <div class="text-xl-end">
+                                <div class="metric-label">Annotation</div>
+                                <strong class="text-capitalize">{{ post.information_label.label }}</strong>
+                                <div class="text-muted">Confidence {{ post.information_label.confidence }}</div>
+                            </div>
+                        {% endif %}
+                    </div>
+                </article>
+            {% empty %}
+                <p class="text-muted mb-0">No social media posts available yet.</p>
+            {% endfor %}
+        </div>
+    </section>
 
     {% if page_obj.paginator.num_pages > 1 %}
-        <nav>
-            {% if page_obj.has_previous %}
-                <a href="?page=1">First</a> |
-                <a href="?page={{ page_obj.previous_page_number }}">Previous</a> |
-            {% endif %}
+        <nav class="mt-4">
+            <ul class="pagination">
+                {% if page_obj.has_previous %}
+                    <li class="page-item"><a class="page-link" href="?page=1">First</a></li>
+                    <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a></li>
+                {% endif %}
 
-            Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                <li class="page-item active">
+                    <span class="page-link">{{ page_obj.number }}</span>
+                </li>
 
-            {% if page_obj.has_next %}
-                | <a href="?page={{ page_obj.next_page_number }}">Next</a>
-                | <a href="?page={{ page_obj.paginator.num_pages }}">Last</a>
-            {% endif %}
+                {% if page_obj.has_next %}
+                    <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a></li>
+                    <li class="page-item"><a class="page-link" href="?page={{ page_obj.paginator.num_pages }}">Last</a></li>
+                {% endif %}
+            </ul>
         </nav>
     {% endif %}
-</body>
-</html>
+{% endblock %}

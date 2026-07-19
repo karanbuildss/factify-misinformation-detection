@@ -255,8 +255,16 @@ mis:HealthcareDomain
     skos:example "Tweets about vaccine safety, COVID-19 treatments, or medical misinformation."^^xsd:string ;
     rdfs:isDefinedBy <http://cair-nepal.org/ontology/misinformation> .
 
+mis:GeneralDomain
+    a owl:Class ;
+    rdfs:subClassOf mis:Domain ;
+    rdfs:label "General Domain"^^xsd:string ;
+    rdfs:comment "A fallback thematic domain for social media posts that do not strongly belong to healthcare, political, or educational topics."^^xsd:string ;
+    skos:example "General public-interest claims or mixed-topic posts without a clear specialist domain."^^xsd:string ;
+    rdfs:isDefinedBy <http://cair-nepal.org/ontology/misinformation> .
+
 [ a owl:AllDisjointClasses ;
-  owl:members ( mis:PoliticalDomain mis:EducationalDomain mis:HealthcareDomain ) ] .
+  owl:members ( mis:PoliticalDomain mis:EducationalDomain mis:HealthcareDomain mis:GeneralDomain ) ] .
 
 
 # ---------------------------------------------------------------------------
@@ -369,6 +377,82 @@ mis:Dataset
     rdfs:subClassOf prov:Entity ;
     rdfs:label "Dataset"^^xsd:string ;
     rdfs:comment "A structured collection of tweets used for misinformation detection research, characterised by its domain composition, size, and annotation methodology."^^xsd:string ;
+    rdfs:isDefinedBy <http://cair-nepal.org/ontology/misinformation> .
+
+
+# ---------------------------------------------------------------------------
+#  1.10  Factify runtime explanation, model, and evidence layer
+# ---------------------------------------------------------------------------
+
+mis:MLModel
+    a owl:Class ;
+    rdfs:subClassOf prov:Agent ;
+    rdfs:label "Machine Learning Model"^^xsd:string ;
+    rdfs:comment "An automated model used by Factify to classify, explain, or score misinformation-related content."^^xsd:string ;
+    skos:definition "A computational model that produces prediction, domain, graph, explanation, or fusion outputs."^^xsd:string ;
+    rdfs:isDefinedBy <http://cair-nepal.org/ontology/misinformation> .
+
+mis:BERTModel
+    a owl:Class ;
+    rdfs:subClassOf mis:MLModel ;
+    rdfs:label "BERT Model"^^xsd:string ;
+    rdfs:comment "A transformer-based language model used for misinformation classification and domain classification."^^xsd:string ;
+    rdfs:isDefinedBy <http://cair-nepal.org/ontology/misinformation> .
+
+mis:GATModel
+    a owl:Class ;
+    rdfs:subClassOf mis:MLModel ;
+    rdfs:label "Graph Attention Network Model"^^xsd:string ;
+    rdfs:comment "A graph neural network model that learns misinformation signals from Neo4j knowledge graph structure and node features."^^xsd:string ;
+    rdfs:isDefinedBy <http://cair-nepal.org/ontology/misinformation> .
+
+mis:XAIExplanation
+    a owl:Class ;
+    rdfs:subClassOf prov:Entity ;
+    rdfs:label "Explainable AI Explanation"^^xsd:string ;
+    rdfs:comment "An explanation artifact that records which textual features influenced the model prediction."^^xsd:string ;
+    rdfs:isDefinedBy <http://cair-nepal.org/ontology/misinformation> .
+
+mis:LIMEExplanation
+    a owl:Class ;
+    rdfs:subClassOf mis:XAIExplanation ;
+    rdfs:label "LIME Explanation"^^xsd:string ;
+    rdfs:comment "A local interpretable explanation that assigns word-level weights around a prediction."^^xsd:string ;
+    rdfs:isDefinedBy <http://cair-nepal.org/ontology/misinformation> .
+
+mis:SHAPExplanation
+    a owl:Class ;
+    rdfs:subClassOf mis:XAIExplanation ;
+    rdfs:label "SHAP Explanation"^^xsd:string ;
+    rdfs:comment "A feature attribution explanation based on Shapley-style contribution values."^^xsd:string ;
+    rdfs:isDefinedBy <http://cair-nepal.org/ontology/misinformation> .
+
+mis:ClaimEvidence
+    a owl:Class ;
+    rdfs:subClassOf prov:Entity ;
+    rdfs:label "Claim Evidence"^^xsd:string ;
+    rdfs:comment "A curated or computed evidence signal that links a claim to known misinformation or accuracy patterns."^^xsd:string ;
+    rdfs:isDefinedBy <http://cair-nepal.org/ontology/misinformation> .
+
+mis:ExternalEvidence
+    a owl:Class ;
+    rdfs:subClassOf prov:Entity ;
+    rdfs:label "External Evidence"^^xsd:string ;
+    rdfs:comment "Evidence retrieved from external fact-checking or authoritative sources such as Google Fact Check Tools and WHO fact sheets."^^xsd:string ;
+    rdfs:isDefinedBy <http://cair-nepal.org/ontology/misinformation> .
+
+mis:HybridFusion
+    a owl:Class ;
+    rdfs:subClassOf prov:Activity ;
+    rdfs:label "Hybrid Fusion"^^xsd:string ;
+    rdfs:comment "A decision process that combines text-model probability, graph score, claim evidence, external evidence, and optional GAT probability into a final label."^^xsd:string ;
+    rdfs:isDefinedBy <http://cair-nepal.org/ontology/misinformation> .
+
+mis:NamedEntity
+    a owl:Class ;
+    rdfs:subClassOf prov:Entity ;
+    rdfs:label "Named Entity"^^xsd:string ;
+    rdfs:comment "An entity extracted from social media text, such as an organization, location, person, disease, vaccine, or institution."^^xsd:string ;
     rdfs:isDefinedBy <http://cair-nepal.org/ontology/misinformation> .
 
 
@@ -578,6 +662,92 @@ mis:supportedBy
     rdfs:range mis:URL ;
     rdfs:label "supported by"^^xsd:string ;
     rdfs:comment "Links an accurate claim to an authoritative URL that corroborates it."^^xsd:string ;
+    rdfs:isDefinedBy <http://cair-nepal.org/ontology/misinformation> .
+
+
+# ---------------------------------------------------------------------------
+#  2.5  Factify runtime explanation, evidence, and fusion relations
+# ---------------------------------------------------------------------------
+
+mis:mentionsEntity
+    a owl:ObjectProperty ;
+    rdfs:domain mis:SocialMediaPost ;
+    rdfs:range mis:NamedEntity ;
+    rdfs:label "mentions entity"^^xsd:string ;
+    rdfs:comment "Relates a social media post to a named entity extracted from its text."^^xsd:string ;
+    rdfs:isDefinedBy <http://cair-nepal.org/ontology/misinformation> .
+
+mis:generatedBy
+    a owl:ObjectProperty ;
+    rdfs:domain mis:InformationLabel ;
+    rdfs:range mis:MLModel ;
+    rdfs:label "generated by"^^xsd:string ;
+    rdfs:comment "Relates an information label to the machine learning model that generated the initial prediction."^^xsd:string ;
+    rdfs:subPropertyOf prov:wasAttributedTo ;
+    rdfs:isDefinedBy <http://cair-nepal.org/ontology/misinformation> .
+
+mis:explainedBy
+    a owl:ObjectProperty ;
+    rdfs:domain mis:MLModel ;
+    rdfs:range mis:XAIExplanation ;
+    rdfs:label "explained by"^^xsd:string ;
+    rdfs:comment "Connects a machine learning model output to the XAI explanation that describes influential features."^^xsd:string ;
+    rdfs:isDefinedBy <http://cair-nepal.org/ontology/misinformation> .
+
+mis:hasClaimEvidence
+    a owl:ObjectProperty ;
+    rdfs:domain mis:Claim ;
+    rdfs:range mis:ClaimEvidence ;
+    rdfs:label "has claim evidence"^^xsd:string ;
+    rdfs:comment "Connects an extracted claim to curated or computed evidence about known misinformation patterns."^^xsd:string ;
+    rdfs:isDefinedBy <http://cair-nepal.org/ontology/misinformation> .
+
+mis:checkedAgainst
+    a owl:ObjectProperty ;
+    rdfs:domain mis:Claim ;
+    rdfs:range mis:ExternalEvidence ;
+    rdfs:label "checked against"^^xsd:string ;
+    rdfs:comment "Connects a claim to realtime external evidence retrieved from fact-checking or authoritative sources."^^xsd:string ;
+    rdfs:isDefinedBy <http://cair-nepal.org/ontology/misinformation> .
+
+mis:hasFusionDecision
+    a owl:ObjectProperty ;
+    rdfs:domain mis:InformationLabel ;
+    rdfs:range mis:HybridFusion ;
+    rdfs:label "has fusion decision"^^xsd:string ;
+    rdfs:comment "Connects an information label to the hybrid fusion decision that produced the final label."^^xsd:string ;
+    rdfs:isDefinedBy <http://cair-nepal.org/ontology/misinformation> .
+
+mis:usesTextModel
+    a owl:ObjectProperty ;
+    rdfs:domain mis:HybridFusion ;
+    rdfs:range mis:BERTModel ;
+    rdfs:label "uses text model"^^xsd:string ;
+    rdfs:comment "Indicates that hybrid fusion used the BERT text-model probability."^^xsd:string ;
+    rdfs:isDefinedBy <http://cair-nepal.org/ontology/misinformation> .
+
+mis:usesGraphModel
+    a owl:ObjectProperty ;
+    rdfs:domain mis:HybridFusion ;
+    rdfs:range mis:GATModel ;
+    rdfs:label "uses graph model"^^xsd:string ;
+    rdfs:comment "Indicates that hybrid fusion used graph neural network or graph-context probability."^^xsd:string ;
+    rdfs:isDefinedBy <http://cair-nepal.org/ontology/misinformation> .
+
+mis:usesClaimEvidence
+    a owl:ObjectProperty ;
+    rdfs:domain mis:HybridFusion ;
+    rdfs:range mis:ClaimEvidence ;
+    rdfs:label "uses claim evidence"^^xsd:string ;
+    rdfs:comment "Indicates that hybrid fusion considered the claim evidence signal."^^xsd:string ;
+    rdfs:isDefinedBy <http://cair-nepal.org/ontology/misinformation> .
+
+mis:usesExternalEvidence
+    a owl:ObjectProperty ;
+    rdfs:domain mis:HybridFusion ;
+    rdfs:range mis:ExternalEvidence ;
+    rdfs:label "uses external evidence"^^xsd:string ;
+    rdfs:comment "Indicates that hybrid fusion considered realtime external evidence."^^xsd:string ;
     rdfs:isDefinedBy <http://cair-nepal.org/ontology/misinformation> .
 
 
@@ -914,6 +1084,115 @@ mis:collectionPeriodEnd
     rdfs:isDefinedBy <http://cair-nepal.org/ontology/misinformation> .
 
 
+# ---------------------------------------------------------------------------
+#  3.6  Factify model, evidence, explanation, and fusion scores
+# ---------------------------------------------------------------------------
+
+mis:modelName
+    a owl:DatatypeProperty ;
+    rdfs:domain mis:MLModel ;
+    rdfs:range xsd:string ;
+    rdfs:label "model name"^^xsd:string ;
+    rdfs:comment "Human-readable or repository name of the machine learning model."^^xsd:string ;
+    rdfs:isDefinedBy <http://cair-nepal.org/ontology/misinformation> .
+
+mis:predictedLabel
+    a owl:DatatypeProperty ;
+    rdfs:domain mis:InformationLabel ;
+    rdfs:range xsd:string ;
+    rdfs:label "predicted label"^^xsd:string ;
+    rdfs:comment "Initial model-predicted label before hybrid fusion."^^xsd:string ;
+    rdfs:isDefinedBy <http://cair-nepal.org/ontology/misinformation> .
+
+mis:accurateProbability
+    a owl:DatatypeProperty ;
+    rdfs:domain mis:InformationLabel ;
+    rdfs:range xsd:decimal ;
+    rdfs:label "accurate probability"^^xsd:string ;
+    rdfs:comment "Model probability assigned to the accurate information class."^^xsd:string ;
+    rdfs:isDefinedBy <http://cair-nepal.org/ontology/misinformation> .
+
+mis:misinformationProbability
+    a owl:DatatypeProperty ;
+    rdfs:domain mis:InformationLabel ;
+    rdfs:range xsd:decimal ;
+    rdfs:label "misinformation probability"^^xsd:string ;
+    rdfs:comment "Model probability assigned to the misinformation class."^^xsd:string ;
+    rdfs:isDefinedBy <http://cair-nepal.org/ontology/misinformation> .
+
+mis:explanationMethod
+    a owl:DatatypeProperty ;
+    rdfs:domain mis:XAIExplanation ;
+    rdfs:range xsd:string ;
+    rdfs:label "explanation method"^^xsd:string ;
+    rdfs:comment "The XAI method used to explain a prediction, such as LIME or SHAP."^^xsd:string ;
+    rdfs:isDefinedBy <http://cair-nepal.org/ontology/misinformation> .
+
+mis:explanationPayload
+    a owl:DatatypeProperty ;
+    rdfs:domain mis:XAIExplanation ;
+    rdfs:range xsd:string ;
+    rdfs:label "explanation payload"^^xsd:string ;
+    rdfs:comment "Serialized word attribution or feature contribution data used for transparent prediction explanation."^^xsd:string ;
+    rdfs:isDefinedBy <http://cair-nepal.org/ontology/misinformation> .
+
+mis:claimEvidenceScore
+    a owl:DatatypeProperty ;
+    rdfs:domain mis:ClaimEvidence ;
+    rdfs:range xsd:decimal ;
+    rdfs:label "claim evidence score"^^xsd:string ;
+    rdfs:comment "A normalized score indicating the strength of matched claim evidence."^^xsd:string ;
+    rdfs:isDefinedBy <http://cair-nepal.org/ontology/misinformation> .
+
+mis:externalEvidenceScore
+    a owl:DatatypeProperty ;
+    rdfs:domain mis:ExternalEvidence ;
+    rdfs:range xsd:decimal ;
+    rdfs:label "external evidence score"^^xsd:string ;
+    rdfs:comment "A normalized score derived from external fact-checking or authoritative evidence."^^xsd:string ;
+    rdfs:isDefinedBy <http://cair-nepal.org/ontology/misinformation> .
+
+mis:evidenceStance
+    a owl:DatatypeProperty ;
+    rdfs:domain mis:ExternalEvidence ;
+    rdfs:range xsd:string ;
+    rdfs:label "evidence stance"^^xsd:string ;
+    rdfs:comment "Stance of external evidence with respect to the claim, such as supports, contradicts, related, or unavailable."^^xsd:string ;
+    rdfs:isDefinedBy <http://cair-nepal.org/ontology/misinformation> .
+
+mis:graphScore
+    a owl:DatatypeProperty ;
+    rdfs:domain mis:HybridFusion ;
+    rdfs:range xsd:decimal ;
+    rdfs:label "graph score"^^xsd:string ;
+    rdfs:comment "Graph-context score estimated from ontology-aligned entity, domain, claim, and evidence signals."^^xsd:string ;
+    rdfs:isDefinedBy <http://cair-nepal.org/ontology/misinformation> .
+
+mis:gatProbability
+    a owl:DatatypeProperty ;
+    rdfs:domain mis:HybridFusion ;
+    rdfs:range xsd:decimal ;
+    rdfs:label "GAT probability"^^xsd:string ;
+    rdfs:comment "Misinformation probability produced by the Graph Attention Network when available."^^xsd:string ;
+    rdfs:isDefinedBy <http://cair-nepal.org/ontology/misinformation> .
+
+mis:hybridScore
+    a owl:DatatypeProperty ;
+    rdfs:domain mis:HybridFusion ;
+    rdfs:range xsd:decimal ;
+    rdfs:label "hybrid score"^^xsd:string ;
+    rdfs:comment "Final weighted fusion score combining BERT, graph, claim evidence, external evidence, and optional GAT signals."^^xsd:string ;
+    rdfs:isDefinedBy <http://cair-nepal.org/ontology/misinformation> .
+
+mis:finalLabel
+    a owl:DatatypeProperty ;
+    rdfs:domain mis:HybridFusion ;
+    rdfs:range xsd:string ;
+    rdfs:label "final label"^^xsd:string ;
+    rdfs:comment "Final veracity decision after hybrid fusion, usually accurate or misinformation."^^xsd:string ;
+    rdfs:isDefinedBy <http://cair-nepal.org/ontology/misinformation> .
+
+
 # ===========================================================================
 #  PART 4 — OWL 2 SEMANTIC AXIOM NOTES
 #  (Cardinality constraints are enforced via owl:FunctionalProperty declarations
@@ -1139,4 +1418,3 @@ misind:SamriddhaPathak
     foaf:organization "Centre for Artificial Intelligence Research Nepal (CAIR Nepal)"^^xsd:string ;
     rdfs:label "Samriddha Pathak"^^xsd:string ;
     rdfs:comment "Ontology author and principal researcher at CAIR Nepal. Creator of the MisDetect misinformation ontology."^^xsd:string .
-

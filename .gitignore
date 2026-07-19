@@ -14,6 +14,9 @@ twitter_data.db
 *.env
 
 factify_app/media/
+factify_app/mlmodel/domain_data/
+factify_app/mlmodel/graph_data/
+factify_app/mlmodel/graph_data*/
 
 factify_app/mlmodel/saved_models/
 *.safetensors
@@ -24,3 +27,18 @@ factify_app/mlmodel/saved_models/
 
 *.log
 .cache/
+
+# Local report, PPT, and generated analysis artifacts
+FACTIFY_REVERSE_ENGINEERING/
+out/
+Commands.txt
+FACTIFY_SUPERVISOR_VIVA_CODE_LOGIC_GUIDE.md
+FACTIFY_NEO4J_GRAPH_EXPORT.cypher
+*.pdf
+*.tex
+image.png
+639877140_1458958225843750_5253102143138536208_n.png
+scraper qst ans .md
+
+# Large raw/training inputs regenerated or downloaded locally
+News_Category_Dataset_v3.json

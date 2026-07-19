@@ -47,9 +47,23 @@ class Command(BaseCommand):
 
         features, edge_index, labels = self.load_graph_data(graph_data_dir)
         checkpoint = torch.load(model_path, map_location="cpu")
+        expected_input_dim = checkpoint["input_dim"]
+        actual_input_dim = features.size(1)
+
+        if actual_input_dim != expected_input_dim:
+            self.stderr.write(
+                self.style.ERROR(
+                    "GAT model and graph feature dimensions do not match. "
+                    f"Current graph has {actual_input_dim} features, but the saved "
+                    f"GAT model expects {expected_input_dim}. "
+                    "Run export_gat_graph_dataset, then retrain train_gat_model, "
+                    "then run update_gat_scores again."
+                )
+            )
+            return
 
         model = FactifyGAT(
-            input_dim=checkpoint["input_dim"],
+            input_dim=expected_input_dim,
             hidden_dim=checkpoint["hidden_dim"],
             output_dim=checkpoint["output_dim"],
         )
@@ -67,6 +81,11 @@ class Command(BaseCommand):
             node_index = item.get("node_index")
 
             if record_id is None or node_index is None:
+                continue
+
+            try:
+                record_id = int(record_id)
+            except (TypeError, ValueError):
                 continue
 
             try:

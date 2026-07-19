@@ -1,7 +1,12 @@
 # Generated manually to preserve existing InformationLabel rows.
+#
+# This migration is intentionally kept as a no-op for fresh test databases.
+# The project originally renamed Tweet to SocialMediaPost and then renamed the
+# InformationLabel relation from tweet to post. For a fresh migration replay,
+# annotation.0001 now creates the final post relation directly, while existing
+# databases can still keep this migration recorded as applied.
 
-import django.db.models.deletion
-from django.db import migrations, models
+from django.db import migrations
 
 
 class Migration(migrations.Migration):
@@ -11,19 +16,4 @@ class Migration(migrations.Migration):
         ("annotation", "0001_initial"),
     ]
 
-    operations = [
-        migrations.RenameField(
-            model_name="informationlabel",
-            old_name="tweet",
-            new_name="post",
-        ),
-        migrations.AlterField(
-            model_name="informationlabel",
-            name="post",
-            field=models.OneToOneField(
-                on_delete=django.db.models.deletion.CASCADE,
-                related_name="information_label",
-                to="datasets.socialmediapost",
-            ),
-        ),
-    ]
+    operations = []

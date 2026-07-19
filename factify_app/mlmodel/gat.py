@@ -28,14 +28,29 @@ class SimpleGATLayer(nn.Module):
         )
         attention_logits = F.leaky_relu(attention_logits, negative_slope=0.2)
 
-        attention_weights = torch.zeros_like(attention_logits)
-        for node_index in range(node_count):
-            incoming_mask = target_nodes == node_index
-            if incoming_mask.any():
-                attention_weights[incoming_mask] = F.softmax(
-                    attention_logits[incoming_mask],
-                    dim=0,
-                )
+        target_max = torch.full(
+            (node_count,),
+            -torch.inf,
+            dtype=attention_logits.dtype,
+            device=attention_logits.device,
+        )
+        target_max.scatter_reduce_(
+            0,
+            target_nodes,
+            attention_logits,
+            reduce="amax",
+            include_self=True,
+        )
+
+        exp_attention = torch.exp(attention_logits - target_max[target_nodes])
+        target_sum = torch.zeros(
+            node_count,
+            dtype=attention_logits.dtype,
+            device=attention_logits.device,
+        )
+        target_sum.index_add_(0, target_nodes, exp_attention)
+
+        attention_weights = exp_attention / target_sum[target_nodes].clamp_min(1e-12)
 
         attention_weights = self.dropout(attention_weights)
         output = torch.zeros_like(transformed)

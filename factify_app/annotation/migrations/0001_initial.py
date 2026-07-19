@@ -9,7 +9,7 @@ class Migration(migrations.Migration):
     initial = True
 
     dependencies = [
-        ('datasets', '0001_initial'),
+        ('datasets', '0003_rename_tweet_socialmediapost'),
     ]
 
     operations = [
@@ -24,7 +24,7 @@ class Migration(migrations.Migration):
                 ('annotation_method', models.CharField(blank=True, max_length=200)),
                 ('annotation_notes', models.TextField(blank=True)),
                 ('annotated_at', models.DateTimeField(auto_now_add=True)),
-                ('tweet', models.OneToOneField(on_delete=django.db.models.deletion.CASCADE, related_name='information_label', to='datasets.tweet')),
+                ('post', models.OneToOneField(on_delete=django.db.models.deletion.CASCADE, related_name='information_label', to='datasets.socialmediapost')),
             ],
         ),
     ]

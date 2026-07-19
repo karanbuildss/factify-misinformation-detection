@@ -1,53 +1,78 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Factify Dashboard</title>
-</head>
-<body>
-    <h1>Factify Dashboard</h1>
+{% extends "base.html" %}
 
-    <nav>
-        <a href="/">Dashboard</a> |
-        <a href="/datasets/posts/">Posts</a> |
-        <a href="/annotation/">Annotation</a> |
-        <a href="/mlmodel/predict/">BERT Prediction</a> |
-        <a href="/admin/">Admin</a> |
-        {% if user.is_authenticated %}
-            Logged in as {{ user.username }} |
-            <form method="post" action="/admin/logout/" style="display: inline;">
-                {% csrf_token %}
-                <button type="submit">Logout</button>
-            </form>
-        {% else %}
-            Logged out |
-            <a href="/admin/login/?next={{ request.path }}">Login</a>
-        {% endif %}
-    </nav>
+{% block title %}Factify Dashboard{% endblock %}
+{% block page_title %}Factify Dashboard{% endblock %}
+{% block page_subtitle %}
+    <p class="page-subtitle">System overview for datasets, annotations, and misinformation labels.</p>
+{% endblock %}
 
-    <hr>
+{% block content %}
+    <div class="row g-3 mb-4">
+        <div class="col-md-6 col-xl-3">
+            <div class="metric-card">
+                <div class="metric-label">Social Media Posts</div>
+                <div class="metric-value">{{ total_posts }}</div>
+            </div>
+        </div>
+        <div class="col-md-6 col-xl-3">
+            <div class="metric-card">
+                <div class="metric-label">Total Labels</div>
+                <div class="metric-value">{{ total_labels }}</div>
+            </div>
+        </div>
+        <div class="col-md-6 col-xl-3">
+            <div class="metric-card">
+                <div class="metric-label">Misinformation</div>
+                <div class="metric-value text-danger">{{ misinformation_count }}</div>
+            </div>
+        </div>
+        <div class="col-md-6 col-xl-3">
+            <div class="metric-card">
+                <div class="metric-label">Accurate</div>
+                <div class="metric-value text-success">{{ accurate_count }}</div>
+            </div>
+        </div>
+    </div>
 
-    <h2>System Summary</h2>
+    <div class="row g-4">
+        <div class="col-xl-4">
+            <section class="panel-card p-4">
+                <h2 class="h4 mb-3">Content Safety</h2>
+                <div class="metric-label">Sensitive Content</div>
+                <div class="metric-value">{{ sensitive_count }}</div>
+            </section>
+        </div>
 
-    <p><strong>Total Social Media Posts:</strong> {{ total_posts }}</p>
-    <p><strong>Total Labels:</strong> {{ total_labels }}</p>
-    <p><strong>Misinformation Labels:</strong> {{ misinformation_count }}</p>
-    <p><strong>Accurate Labels:</strong> {{ accurate_count }}</p>
-    <p><strong>Sensitive Content:</strong> {{ sensitive_count }}</p>
+        <div class="col-xl-4">
+            <section class="panel-card p-4">
+                <h2 class="h4 mb-3">Domain Distribution</h2>
+                <div class="list-group list-group-flush">
+                    {% for domain, count in domain_counts.items %}
+                        <div class="list-group-item d-flex justify-content-between px-0">
+                            <span>{{ domain|default:"Unknown" }}</span>
+                            <strong>{{ count }}</strong>
+                        </div>
+                    {% empty %}
+                        <p class="text-muted mb-0">No domain data available.</p>
+                    {% endfor %}
+                </div>
+            </section>
+        </div>
 
-    <hr>
-
-    <h2>Domain Distribution</h2>
-    <ul>
-        {% for domain, count in domain_counts.items %}
-            <li>{{ domain }}: {{ count }}</li>
-        {% endfor %}
-    </ul>
-
-    <h2>Claim Type Distribution</h2>
-    <ul>
-        {% for claim_type, count in claim_type_counts.items %}
-            <li>{{ claim_type }}: {{ count }}</li>
-        {% endfor %}
-    </ul>
-</body>
-</html>
+        <div class="col-xl-4">
+            <section class="panel-card p-4">
+                <h2 class="h4 mb-3">Claim Type Distribution</h2>
+                <div class="list-group list-group-flush">
+                    {% for claim_type, count in claim_type_counts.items %}
+                        <div class="list-group-item d-flex justify-content-between px-0">
+                            <span>{{ claim_type|default:"Unknown" }}</span>
+                            <strong>{{ count }}</strong>
+                        </div>
+                    {% empty %}
+                        <p class="text-muted mb-0">No claim type data available.</p>
+                    {% endfor %}
+                </div>
+            </section>
+        </div>
+    </div>
+{% endblock %}

@@ -12,8 +12,11 @@ class PredictionRecordAdmin(admin.ModelAdmin):
         "detected_domain",
         "claim_evidence_label",
         "claim_evidence_score",
+        "external_evidence_stance",
+        "external_evidence_score",
         "hybrid_score",
         "final_label",
+        "fusion_method",
         "created_at",
     )
     search_fields = (
@@ -22,12 +25,16 @@ class PredictionRecordAdmin(admin.ModelAdmin):
         "predicted_label",
         "detected_domain",
         "claim_evidence_label",
+        "external_evidence_stance",
+        "fusion_method",
     )
     list_filter = (
         "predicted_label",
         "final_label",
         "detected_domain",
         "claim_evidence_label",
+        "external_evidence_stance",
+        "fusion_method",
         "xai_method",
         "created_at",
     )

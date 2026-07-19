@@ -1,342 +1,892 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>BERT Misinformation Prediction</title>
-        <script
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+    >
+    <script
         type="text/javascript"
         src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js">
     </script>
+    <style>
+        :root {
+            --factify-ink: #15151c;
+            --factify-muted: #666a73;
+            --factify-line: #d8dbe2;
+            --factify-panel: #ffffff;
+            --factify-bg: #f3f4f7;
+            --factify-accent: #29306f;
+        }
+
+        body {
+            background: var(--factify-bg);
+            color: var(--factify-ink);
+            min-height: 100vh;
+        }
+
+        .app-shell {
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            background: #fbfbfc;
+            border-right: 1px solid var(--factify-line);
+            min-height: 100vh;
+            padding: 2rem 1.25rem;
+        }
+
+        .brand {
+            font-weight: 700;
+            letter-spacing: 0;
+            margin-bottom: 2rem;
+        }
+
+        .nav-link {
+            border-radius: 6px;
+            color: #20222a;
+            margin-bottom: .35rem;
+            padding: .65rem .75rem;
+        }
+
+        .nav-link.active,
+        .nav-link:hover {
+            background: #eceef8;
+            color: var(--factify-accent);
+        }
+
+        .main-panel {
+            padding: 1.5rem 2rem 3rem;
+        }
+
+        .topbar {
+            align-items: center;
+            border-bottom: 1px solid var(--factify-line);
+            display: flex;
+            justify-content: flex-end;
+            min-height: 56px;
+            padding-bottom: 1rem;
+        }
+
+        .page-title {
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: clamp(2rem, 4vw, 3rem);
+            font-weight: 700;
+            margin: 1.5rem 0 .75rem;
+        }
+
+        .section-line {
+            border-top: 1px solid var(--factify-line);
+            margin-bottom: 1.5rem;
+        }
+
+        .panel-card {
+            background: var(--factify-panel);
+            border: 1px solid var(--factify-line);
+            border-radius: 8px;
+            box-shadow: 0 8px 24px rgba(20, 24, 40, .06);
+        }
+
+        .metric-card {
+            border: 1px solid var(--factify-line);
+            border-radius: 8px;
+            padding: 1rem;
+        }
+
+        .bert-card {
+            background: #f8fafc;
+        }
+
+        .final-card {
+            border-color: #29306f;
+            box-shadow: inset 0 0 0 1px rgba(41, 48, 111, .2);
+        }
+
+        .final-card.misinformation {
+            background: #fff1f2;
+            border-color: #be123c;
+        }
+
+        .final-card.accurate {
+            background: #ecfdf5;
+            border-color: #047857;
+        }
+
+        .metric-label {
+            color: var(--factify-muted);
+            font-size: .78rem;
+            text-transform: uppercase;
+        }
+
+        .metric-value {
+            font-size: 1.45rem;
+            font-weight: 700;
+        }
+
+        .final-value {
+            font-size: 1.8rem;
+            line-height: 1.1;
+        }
+
+        .probability-split {
+            background: #e9ecef;
+            border-radius: 999px;
+            display: flex;
+            height: .85rem;
+            overflow: hidden;
+            width: 100%;
+        }
+
+        .probability-split .accurate-segment {
+            background: #198754;
+        }
+
+        .probability-split .misinfo-segment {
+            background: #dc3545;
+        }
+
+        .hybrid-meter {
+            background: #e9ecef;
+            border-radius: 999px;
+            height: 1rem;
+            overflow: hidden;
+        }
+
+        .hybrid-meter-fill {
+            height: 100%;
+        }
+
+        .hybrid-meter-fill.misinformation {
+            background: linear-gradient(90deg, #fb7185, #be123c);
+        }
+
+        .hybrid-meter-fill.accurate {
+            background: linear-gradient(90deg, #34d399, #047857);
+        }
+
+        .btn-factify {
+            border: 1px solid var(--factify-accent);
+            color: var(--factify-accent);
+            font-weight: 700;
+            letter-spacing: .03em;
+            min-width: 130px;
+        }
+
+        .btn-factify:hover {
+            background: var(--factify-accent);
+            color: #fff;
+        }
+
+        .progress {
+            height: .45rem;
+        }
+
+        .table {
+            margin-bottom: 0;
+        }
+
+        .detail-section {
+            margin-top: 1.25rem;
+        }
+
+        #kg-network {
+            border: 1px solid var(--factify-line);
+            border-radius: 8px;
+            height: 460px;
+            width: 100%;
+        }
+
+        @media (max-width: 991px) {
+            .sidebar {
+                min-height: auto;
+                padding: 1rem;
+            }
+
+            .main-panel {
+                padding: 1rem;
+            }
+
+            .topbar {
+                justify-content: flex-start;
+            }
+        }
+    </style>
 </head>
 <body>
-    <h1>BERT Misinformation Prediction</h1>
+    <div class="container-fluid app-shell">
+        <div class="row">
+            <aside class="col-lg-2 sidebar">
+                <div class="brand">Factify</div>
+                <nav class="nav flex-column">
+                    <a class="nav-link" href="/">Dashboard</a>
+                    <a class="nav-link" href="/datasets/posts/">Posts</a>
+                    <a class="nav-link" href="/annotation/">Annotation</a>
+                    <a class="nav-link active" href="/mlmodel/predict/">BERT Prediction</a>
+                    <a class="nav-link" href="/admin/">Admin</a>
+                </nav>
+            </aside>
 
-    <nav>
-        <a href="/">Dashboard</a> |
-        <a href="/datasets/posts/">Posts</a> |
-        <a href="/annotation/">Annotation</a> |
-        <a href="/mlmodel/predict/">BERT Prediction</a> |
-        <a href="/admin/">Admin</a> |
-        {% if user.is_authenticated %}
-            Logged in as {{ user.username }} |
-            <form method="post" action="/admin/logout/" style="display: inline;">
-                {% csrf_token %}
-                <button type="submit">Logout</button>
-            </form>
-        {% else %}
-            Logged out |
-            <a href="/admin/login/?next={{ request.path }}">Login</a>
-        {% endif %}
-    </nav>
+            <main class="col-lg-10 main-panel">
+                <div class="topbar gap-3">
+                    {% if user.is_authenticated %}
+                        <span>Logged in as <strong>{{ user.username }}</strong></span>
+                        <form method="post" action="/admin/logout/" class="m-0">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-outline-secondary btn-sm">
+                                Logout
+                            </button>
+                        </form>
+                    {% else %}
+                        <span>Logged out</span>
+                        <a class="btn btn-outline-secondary btn-sm" href="/admin/login/?next={{ request.path }}">
+                            Login
+                        </a>
+                    {% endif %}
+                </div>
 
-    <hr>
+                <h1 class="page-title">BERT Misinformation Prediction</h1>
+                <div class="section-line"></div>
 
-    <form method="post">
-        {% csrf_token %}
+                <div class="row g-4 align-items-start">
+                    <div class="col-xl-7">
+                        <section class="panel-card p-4">
+                            <h2 class="h4 mb-3">Social Media Post Text</h2>
+                            <form method="post">
+                                {% csrf_token %}
+                                <textarea
+                                    id="text"
+                                    name="text"
+                                    class="form-control"
+                                    rows="7"
+                                    placeholder="Enter a social media post for BERT classification..."
+                                >{{ input_text }}</textarea>
+                                <button type="submit" class="btn btn-factify mt-3">
+                                    Predict
+                                </button>
+                            </form>
+                        </section>
+                    </div>
 
-        <p>
-            <label for="text"><strong>Social Media Post Text:</strong></label>
-        </p>
+                    <div class="col-xl-5">
+                        <section class="panel-card p-4">
+                            <h2 class="h4 mb-3">Results</h2>
+                            {% if result %}
+                                {% if result.reused_prediction %}
+                                    <div class="alert alert-info">
+                                        Loaded latest saved prediction with GAT score for this same text.
+                                    </div>
+                                {% endif %}
+                                <div class="alert {% if result.fusion.final_label == 'misinformation' %}alert-danger{% else %}alert-success{% endif %}">
+                                    <div class="metric-label">Final System Decision</div>
+                                    <div class="final-value fw-bold text-capitalize">
+                                        {{ result.fusion.final_label }}
+                                    </div>
+                                    <div>
+                                        Final label confidence:
+                                        <strong>{{ result.fusion.final_confidence|floatformat:4 }}</strong>
+                                    </div>
+                                    <div class="small">
+                                        Hybrid misinformation risk:
+                                        <strong>{{ result.fusion.misinformation_risk|floatformat:4 }}</strong>
+                                    </div>
+                                </div>
 
-        <p>
-            <textarea
-                id="text"
-                name="text"
-                rows="6"
-                cols="90"
-                placeholder="Enter a social media post for BERT classification..."
-            >{{ input_text }}</textarea>
-        </p>
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <div class="metric-card bert-card">
+                                            <div class="metric-label">Initial BERT Text-Only Label</div>
+                                            <div class="metric-value text-capitalize">{{ result.label }}</div>
+                                            <div class="text-muted">
+                                                Confidence {{ result.confidence|floatformat:4 }}
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="metric-card final-card {{ result.fusion.final_label }}">
+                                            <div class="metric-label">Final Hybrid Label</div>
+                                            <div class="metric-value final-value text-capitalize">
+                                                {{ result.fusion.final_label }}
+                                            </div>
+                                            <div class="text-muted">
+                                                Confidence {{ result.fusion.final_confidence|floatformat:4 }}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
 
-        <button type="submit">Predict</button>
-    </form>
+                                <div class="mt-4">
+                                    <div class="metric-label mb-2">BERT Class Probabilities Only</div>
+                                    <div class="probability-split" aria-label="BERT probability split">
+                                        <div
+                                            class="accurate-segment"
+                                            style="width: {% widthratio result.accurate_probability 1 100 %}%">
+                                        </div>
+                                        <div
+                                            class="misinfo-segment"
+                                            style="width: {% widthratio result.misinformation_probability 1 100 %}%">
+                                        </div>
+                                    </div>
+                                    <div class="d-flex justify-content-between mt-2">
+                                        <span>Accurate: <strong>{{ result.accurate_probability|floatformat:4 }}</strong></span>
+                                        <span>Misinformation: <strong>{{ result.misinformation_probability|floatformat:4 }}</strong></span>
+                                    </div>
+                                </div>
 
-    {% if result %}
-        <hr>
+                                <div class="mt-4">
+                                    <div class="d-flex justify-content-between">
+                                        <span class="metric-label">Hybrid Misinformation Risk</span>
+                                        <strong>{{ result.fusion.misinformation_risk|floatformat:4 }}</strong>
+                                    </div>
+                                    <div class="hybrid-meter mt-2">
+                                        <div
+                                            class="hybrid-meter-fill {{ result.fusion.final_label }}"
+                                            style="width: {% widthratio result.fusion.misinformation_risk 1 100 %}%">
+                                        </div>
+                                    </div>
+                                    <div class="d-flex justify-content-between text-muted small mt-1">
+                                        <span>Accurate side</span>
+                                        <span>0.50 threshold</span>
+                                        <span>Misinformation side</span>
+                                    </div>
+                                </div>
+                            {% else %}
+                                <p class="text-muted mb-0">
+                                    Enter a post and run prediction to view BERT, evidence, and fusion results.
+                                </p>
+                            {% endif %}
+                        </section>
+                    </div>
+                </div>
 
-        <h2>Prediction Result</h2>
+                {% if result %}
+                    <section class="panel-card p-4 detail-section">
+                        <h2 class="h4 mb-3">Hybrid Fusion Result</h2>
+                        <div class="row g-3">
+                            <div class="col-md-3">
+                                <div class="metric-card">
+                                    <div class="metric-label">BERT Misinfo</div>
+                                    <div class="metric-value">{{ result.misinformation_probability|floatformat:4 }}</div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="metric-card">
+                                    <div class="metric-label">Graph Score</div>
+                                    <div class="metric-value">{{ result.fusion.graph_score|floatformat:4 }}</div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="metric-card">
+                                    <div class="metric-label">GAT Probability</div>
+                                    <div class="metric-value">
+                                        {% if result.fusion.gat_probability is not None %}
+                                            {{ result.fusion.gat_probability|floatformat:4 }}
+                                        {% else %}
+                                            N/A
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="metric-card">
+                                    <div class="metric-label">Misinfo Risk</div>
+                                    <div class="metric-value">{{ result.fusion.misinformation_risk|floatformat:4 }}</div>
+                                </div>
+                            </div>
+                        </div>
 
-        <p>
-            <strong>Predicted Label:</strong>
-            {{ result.label }}
-        </p>
+                        <div class="alert alert-light border mt-4">
+                            <strong>Fusion Method:</strong>
+                            {% if result.fusion.fusion_method == "attention_fusion" %}
+                                Trainable attention fusion
+                            {% else %}
+                                Weighted score-level late fusion
+                            {% endif %}
+                        </div>
 
-        <p>
-            <strong>Confidence:</strong>
-            {{ result.confidence|floatformat:4 }}
-        </p>
-
-        <h3>Class Probabilities</h3>
-
-        <ul>
-            <li>Accurate: {{ result.accurate_probability|floatformat:4 }}</li>
-            <li>Misinformation: {{ result.misinformation_probability|floatformat:4 }}</li>
-        </ul>
-
-        <h3>Hybrid Fusion Result</h3>
-
-        <p>
-            <strong>BERT Misinformation Probability:</strong>
-            {{ result.misinformation_probability|floatformat:4 }}
-        </p>
-
-<p>
-    <strong>Graph-Based Score:</strong>
-    {{ result.fusion.graph_score|floatformat:4 }}
-</p>
-
-<p>
-    <strong>Claim Evidence:</strong>
-    {% if result.claim_evidence.matched %}
-        {{ result.claim_evidence.theme }}
-        ({{ result.claim_evidence.label }},
-        score {{ result.claim_evidence.score|floatformat:4 }})
-    {% else %}
-        No known claim-evidence rule matched.
-    {% endif %}
-</p>
-
-{% if result.claim_evidence.matched %}
-    <p>
-        <strong>Evidence Explanation:</strong>
-        {{ result.claim_evidence.explanation }}
-    </p>
-{% endif %}
-
-<p>
-    <strong>GAT Graph Probability:</strong>
-    {% if result.fusion.gat_probability is not None %}
-        {{ result.fusion.gat_probability|floatformat:4 }}
-    {% else %}
-        Not available until this prediction is exported to Neo4j and scored by GAT.
-    {% endif %}
-</p>
-
-<p>
-    <strong>Final Hybrid Score:</strong>
-    {{ result.fusion.hybrid_score|floatformat:4 }}
-</p>
-
-        <p>
-            <strong>Final Hybrid Label:</strong>
-            {{ result.fusion.final_label }}
-        </p>
-
-
-        <h3>Explainable AI Summary</h3>
-
-        <p>
-            <strong>Review Status:</strong>
-            {{ result.explanation.review_status }}
-        </p>
-
-        <p>
-            <strong>Detected Domain:</strong>
-            {{ result.explanation.domain }}
-        </p>
-
-        <p>
-            <strong>Explanation:</strong>
-            {{ result.explanation.claim_hint }}
-        </p>
-
-        <p>
-            <strong>Important Text Cues:</strong>
-            {% for cue in result.explanation.highlighted_cues %}
-                {{ cue }}{% if not forloop.last %}, {% endif %}
-            {% endfor %}
-        </p>
-
-
-        <h3>LIME Word Importance</h3>
-
-        <p>
-            These words had the strongest local influence on the BERT prediction.
-        </p>
-
-        <table border="1" cellpadding="6">
-            <tr>
-                <th>Word / Phrase</th>
-                <th>Weight</th>
-                <th>Effect</th>
-            </tr>
-
-            {% for item in result.lime_explanation %}
-                <tr>
-                    <td>{{ item.word }}</td>
-                    <td>{{ item.weight|floatformat:4 }}</td>
-                    <td>
-                        {% if item.direction == "supports" %}
-                            Supports predicted label
-                        {% else %}
-                            Opposes predicted label
+                        {% if result.fusion.attention_weights %}
+                            <h3 class="h6 mt-4">Attention Fusion Weights</h3>
+                            <div class="table-responsive">
+                                <table class="table table-sm align-middle">
+                                    <thead>
+                                        <tr>
+                                            <th>Signal</th>
+                                            <th>Value</th>
+                                            <th>Available</th>
+                                            <th>Attention Weight</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for item in result.fusion.attention_weights %}
+                                            <tr>
+                                                <td>{{ item.feature }}</td>
+                                                <td>{{ item.value|floatformat:4 }}</td>
+                                                <td>
+                                                    {% if item.available %}
+                                                        Yes
+                                                    {% else %}
+                                                        No
+                                                    {% endif %}
+                                                </td>
+                                                <td>{{ item.weight|floatformat:4 }}</td>
+                                            </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
                         {% endif %}
-                    </td>
-                </tr>
-            {% endfor %}
-        </table>
-            
 
-        <h3>Ontology Mapping</h3>
+                        <div class="mt-4">
+                            <p class="mb-2">
+                                <strong>Claim Evidence:</strong>
+                                {% if result.claim_evidence.matched %}
+                                    {{ result.claim_evidence.theme }}
+                                    ({{ result.claim_evidence.label }},
+                                    score {{ result.claim_evidence.score|floatformat:4 }})
+                                {% else %}
+                                    No known claim-evidence rule matched.
+                                {% endif %}
+                            </p>
+                            {% if result.claim_evidence.matched %}
+                                <p class="mb-0">
+                                    <strong>Evidence Explanation:</strong>
+                                    {{ result.claim_evidence.explanation }}
+                                </p>
+                            {% endif %}
+                        </div>
 
-        <ul>
-            {% for mapping in result.explanation.ontology_mapping %}
-                <li>{{ mapping }}</li>
-            {% endfor %}
-        </ul>
-<h3>Knowledge Graph Preview: Nodes</h3>
+                        <div class="mt-4">
+                            <p class="mb-2">
+                                <strong>Realtime External Evidence:</strong>
+                                {% if result.external_evidence.available %}
+                                    {{ result.external_evidence.stance }}
+                                    (score {{ result.external_evidence.score|floatformat:4 }})
+                                {% else %}
+                                    No matching Google Fact Check or WHO evidence found.
+                                {% endif %}
+                            </p>
+                            <p class="text-muted">
+                                {{ result.external_evidence.summary }}
+                            </p>
+                            {% if result.external_evidence.sources %}
+                                <div class="table-responsive">
+                                    <table class="table table-sm align-middle">
+                                        <thead>
+                                            <tr>
+                                                <th>Source</th>
+                                                <th>Publisher</th>
+                                                <th>Rating / Context</th>
+                                                <th>Link</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for source in result.external_evidence.sources %}
+                                                <tr>
+                                                    <td>{{ source.source_type }}</td>
+                                                    <td>{{ source.publisher }}</td>
+                                                    <td>{{ source.rating }}</td>
+                                                    <td>
+                                                        {% if source.url %}
+                                                            <a href="{{ source.url }}" target="_blank" rel="noopener">
+                                                                Open
+                                                            </a>
+                                                        {% else %}
+                                                            N/A
+                                                        {% endif %}
+                                                    </td>
+                                                </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </section>
 
-<table border="1" cellpadding="6">
-    <tr>
-        <th>Node Type</th>
-        <th>Name</th>
-        <th>Description</th>
-    </tr>
+                    <section class="panel-card p-4 detail-section">
+                        <h2 class="h4 mb-3">Explainable AI Summary</h2>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <p><strong>Review Status:</strong> {{ result.explanation.review_status }}</p>
+                                <p><strong>Detected Domain:</strong> {{ result.explanation.domain }}</p>
+                                <p>
+                                    <strong>Domain Source:</strong>
+                                    {{ result.explanation.domain_source }}
+                                </p>
+                                <p>
+                                    <strong>Domain Confidence:</strong>
+                                    {% if result.explanation.domain_confidence is None %}
+                                        Not stored for this saved prediction
+                                    {% else %}
+                                        {{ result.explanation.domain_confidence|floatformat:4 }}
+                                    {% endif %}
+                                </p>
+                            </div>
+                            <div class="col-md-6">
+                                <p>
+                                    <strong>Reasoning Summary:</strong>
+                                    {{ result.explanation.reasoning_summary.summary }}
+                                </p>
+                                <ul>
+                                    {% for reason in result.explanation.reasoning_summary.reasons %}
+                                        <li>{{ reason }}</li>
+                                    {% endfor %}
+                                </ul>
+                                <p>
+                                    <strong>Important Text Cues:</strong>
+                                    {% for cue in result.explanation.highlighted_cues %}
+                                        {{ cue }}{% if not forloop.last %}, {% endif %}
+                                    {% endfor %}
+                                </p>
+                                <p class="mb-0">
+                                    <strong>Explanation Limit:</strong>
+                                    {{ result.explanation.limitations }}
+                                </p>
+                            </div>
+                        </div>
+                    </section>
 
-    {% for node in result.kg_preview.nodes %}
-        <tr>
-            <td>{{ node.type }}</td>
-            <td>{{ node.name }}</td>
-            <td>{{ node.description }}</td>
-        </tr>
-    {% endfor %}
-</table>
-<h3>Knowledge Graph Preview: Relationships</h3>
+                    <section class="panel-card p-4 detail-section">
+                        <h2 class="h4 mb-3">Explainable AI: LIME and SHAP</h2>
+                        <p class="text-muted">
+                            LIME and SHAP show local model influence. These weights explain model sensitivity,
+                            while claim evidence and KG mapping provide the factual/contextual explanation.
+                        </p>
+                        <div class="row g-4">
+                            <div class="col-xl-6">
+                                <h3 class="h6">LIME Word Importance</h3>
+                                <div class="table-responsive">
+                                    <table class="table table-sm align-middle">
+                                        <thead>
+                                            <tr>
+                                                <th>Word / Phrase</th>
+                                                <th>Weight</th>
+                                                <th>Effect</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for item in result.lime_explanation %}
+                                                <tr>
+                                                    <td>{{ item.word }}</td>
+                                                    <td>{{ item.weight|floatformat:4 }}</td>
+                                                    <td>
+                                                        {% if item.direction == "supports" %}
+                                                            Supports predicted label
+                                                        {% else %}
+                                                            Opposes predicted label
+                                                        {% endif %}
+                                                    </td>
+                                                </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
 
-<table border="1" cellpadding="6">
-    <tr>
-        <th>Source Node</th>
-        <th>Relationship</th>
-        <th>Target Node</th>
-    </tr>
+                            <div class="col-xl-6">
+                                <h3 class="h6">SHAP Token Attribution</h3>
+                                {% if result.shap_explanation.available %}
+                                    <div class="table-responsive">
+                                        <table class="table table-sm align-middle">
+                                            <thead>
+                                                <tr>
+                                                    <th>Token</th>
+                                                    <th>SHAP Value</th>
+                                                    <th>Effect</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {% for item in result.shap_explanation.items %}
+                                                    <tr>
+                                                        <td>{{ item.word }}</td>
+                                                        <td>{{ item.weight|floatformat:4 }}</td>
+                                                        <td>
+                                                            {% if item.direction == "supports" %}
+                                                                Supports predicted label
+                                                            {% else %}
+                                                                Opposes predicted label
+                                                            {% endif %}
+                                                        </td>
+                                                    </tr>
+                                                {% endfor %}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                {% else %}
+                                    <div class="alert alert-warning mb-0">
+                                        {{ result.shap_explanation.reason }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </section>
 
-    {% for relationship in result.kg_preview.relationships %}
-        <tr>
-            <td>{{ relationship.source }}</td>
-            <td>{{ relationship.relation }}</td>
-            <td>{{ relationship.target }}</td>
-        </tr>
-    {% endfor %}
-</table>
-{{ result.kg_preview.nodes|json_script:"kg-nodes-data" }}
-{{ result.kg_preview.relationships|json_script:"kg-relationships-data" }}
-<h3>Interactive Knowledge Graph</h3>
+                    <section class="panel-card p-4 detail-section">
+                        <h2 class="h4 mb-3">Ontology Mapping</h2>
+                        <ul class="mb-0">
+                            {% for mapping in result.explanation.ontology_mapping %}
+                                <li>{{ mapping }}</li>
+                            {% endfor %}
+                        </ul>
+                    </section>
 
-<div
-    id="kg-network"
-    style="width: 100%; height: 450px; border: 1px solid #999;"
-></div>
+                    <section class="panel-card p-4 detail-section">
+                        <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+                            <div>
+                                <h2 class="h4 mb-1">Knowledge Graph</h2>
+                                <p class="text-secondary mb-0">
+                                    Live Neo4j graph when available, local preview when Neo4j is not running or not exported yet.
+                                </p>
+                            </div>
+                        </div>
+                        {{ result.kg_preview.nodes|json_script:"kg-nodes-data" }}
+                        {{ result.kg_preview.relationships|json_script:"kg-relationships-data" }}
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="metric-label">Graph Source</span>
+                            <span id="kg-graph-source" class="badge text-bg-light">Loading graph...</span>
+                        </div>
+                        <div
+                            id="kg-network"
+                            class="mb-4"
+                            data-graph-url="{% url 'prediction_graph_api' result.prediction_record_id %}"
+                        ></div>
 
+                        <h3 class="h6">Nodes</h3>
+                        <div class="table-responsive mb-4">
+                            <table class="table table-sm align-middle">
+                                <thead>
+                                    <tr>
+                                        <th>Node Type</th>
+                                        <th>Name</th>
+                                        <th>Description</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for node in result.kg_preview.nodes %}
+                                        <tr>
+                                            <td>{{ node.type }}</td>
+                                            <td>{{ node.name }}</td>
+                                            <td>{{ node.description }}</td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
 
+                        <h3 class="h6">Relationships</h3>
+                        <div class="table-responsive">
+                            <table class="table table-sm align-middle">
+                                <thead>
+                                    <tr>
+                                        <th>Source Node</th>
+                                        <th>Relationship</th>
+                                        <th>Target Node</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for relationship in result.kg_preview.relationships %}
+                                        <tr>
+                                            <td>{{ relationship.source }}</td>
+                                            <td>{{ relationship.relation }}</td>
+                                            <td>{{ relationship.target }}</td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
 
-        <p>
-            <strong>Explanation Limit:</strong>
-            {{ result.explanation.limitations }}
-        </p>
-
-        <h3>Model Information</h3>
-
-        <p>
-            Text Model: Fine-tuned BERT sequence classifier
-        </p>
-        <p>
-            XAI Method: LIME word-importance explanation
-        </p>
-        <p>
-            Claim Evidence Layer: spaCy-assisted known-claim evidence matching
-        </p>
-        <p>
-            Graph Layer: Neo4j knowledge graph with optional GAT scoring after export
-        </p>
-        <p>
-            Final Decision: Hybrid fusion of BERT misinformation probability,
-            claim evidence, graph score, and optional GAT probability
-        </p>
+                    <section class="panel-card p-4 detail-section">
+                        <h2 class="h4 mb-3">Model Information</h2>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <ul class="mb-0">
+                                    <li>Text Model: Fine-tuned BERT sequence classifier</li>
+                                    <li>Domain Model: BERT domain classifier with fallback rules</li>
+                                    <li>XAI Method: LIME and SHAP local text attribution</li>
+                                </ul>
+                            </div>
+                            <div class="col-md-6">
+                                <ul class="mb-0">
+                                    <li>Claim Evidence: spaCy-assisted known-claim matching</li>
+                                    <li>Realtime Evidence: Google Fact Check Tools API and WHO Fact Sheets</li>
+                                    <li>Graph Layer: Neo4j knowledge graph</li>
+                                    <li>Final Decision: Hybrid fusion with optional GAT probability</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </section>
+                {% endif %}
+            </main>
+        </div>
+    </div>
+    {% if result %}
         <script>
-    const kgNodes = JSON.parse(
-        document.getElementById("kg-nodes-data").textContent
-    );
+            const previewNodes = JSON.parse(
+                document.getElementById("kg-nodes-data").textContent
+            );
 
-    const kgRelationships = JSON.parse(
-        document.getElementById("kg-relationships-data").textContent
-    );
+            const previewRelationships = JSON.parse(
+                document.getElementById("kg-relationships-data").textContent
+            );
 
-    const graphNodes = kgNodes.map((node) => ({
-        id: node.name,
-        label: node.name + "\n(" + node.type + ")",
-        title: node.description,
-        shape: "box",
-    }));
+            const nodeColors = {
+                SocialMediaPost: "#dbeafe",
+                Claim: "#fef3c7",
+                Domain: "#dcfce7",
+                InformationLabel: "#ede9fe",
+                HybridFusion: "#fee2e2",
+                MLModel: "#e0f2fe",
+                XAIExplanation: "#fce7f3",
+                ClaimEvidence: "#ffedd5",
+                ExternalEvidence: "#ccfbf1",
+            };
 
-    const graphEdges = kgRelationships.map((relationship) => ({
-        from: relationship.source,
-        to: relationship.target,
-        label: relationship.relation,
-        arrows: "to",
-    }));
+            function normalizePreviewGraph(nodes, relationships) {
+                return {
+                    nodes: nodes.map((node) => ({
+                        id: node.name,
+                        name: node.name,
+                        type: node.type,
+                        description: node.description,
+                    })),
+                    relationships: relationships.map((relationship) => ({
+                        source: relationship.source,
+                        target: relationship.target,
+                        relation: relationship.relation,
+                    })),
+                };
+            }
 
-    const container = document.getElementById("kg-network");
+            function renderKnowledgeGraph(nodes, relationships, sourceLabel) {
+                const graphNodes = nodes.map((node) => ({
+                    id: node.id || node.name,
+                    label: node.name + "\n(" + node.type + ")",
+                    title: node.description || "",
+                    shape: "box",
+                    color: {
+                        background: nodeColors[node.type] || "#f8fafc",
+                        border: "#64748b",
+                        highlight: {
+                            background: "#ffffff",
+                            border: "#29306f",
+                        },
+                    },
+                    font: {
+                        size: 14,
+                        face: "Arial",
+                        color: "#111827",
+                    },
+                    margin: 10,
+                }));
 
-    const data = {
-        nodes: new vis.DataSet(graphNodes),
-        edges: new vis.DataSet(graphEdges),
-    };
+                const graphEdges = relationships.map((relationship) => ({
+                    from: relationship.source,
+                    to: relationship.target,
+                    label: relationship.relation,
+                    arrows: "to",
+                }));
 
-    const options = {
-        nodes: {
-            shape: "box",
-            margin: 10,
-            font: {
-                size: 14,
-            },
-        },
-        edges: {
-    color: {
-        color: "#555555",
-        highlight: "#222222",
-    },
-    width: 2,
-    smooth: {
-        type: "cubicBezier",
-        forceDirection: "horizontal",
-        roundness: 0.4,
-    },
-    font: {
-        size: 13,
-        face: "Arial",
-        color: "#111111",
-        background: "white",
-        strokeWidth: 3,
-        strokeColor: "white",
-        align: "horizontal",
-    },
-    arrows: {
-        to: {
-            enabled: true,
-            scaleFactor: 0.9,
-        },
-    },
-},
+                const container = document.getElementById("kg-network");
 
-       physics: {
-    enabled: true,
-    stabilization: {
-        iterations: 200,
-    },
-},
-layout: {
-    improvedLayout: true,
-},
+                const data = {
+                    nodes: new vis.DataSet(graphNodes),
+                    edges: new vis.DataSet(graphEdges),
+                };
 
-        interaction: {
-            hover: true,
-            navigationButtons: true,
-            keyboard: true,
-        },
-    };
+                const options = {
+                    nodes: {
+                        shape: "box",
+                        borderWidth: 1,
+                        shadow: false,
+                    },
+                    edges: {
+                        color: {
+                            color: "#64748b",
+                            highlight: "#29306f",
+                        },
+                        width: 2,
+                        smooth: {
+                            type: "cubicBezier",
+                            forceDirection: "horizontal",
+                            roundness: 0.35,
+                        },
+                        font: {
+                            size: 12,
+                            face: "Arial",
+                            color: "#111827",
+                            background: "#ffffff",
+                            strokeWidth: 4,
+                            strokeColor: "#ffffff",
+                        },
+                        arrows: {
+                            to: {
+                                enabled: true,
+                                scaleFactor: 0.8,
+                            },
+                        },
+                    },
+                    physics: {
+                        enabled: true,
+                        stabilization: {
+                            iterations: 220,
+                        },
+                    },
+                    layout: {
+                        improvedLayout: true,
+                    },
+                    interaction: {
+                        hover: true,
+                        navigationButtons: true,
+                        keyboard: true,
+                    },
+                };
 
-    new vis.Network(container, data, options);
-</script>
+                new vis.Network(container, data, options);
 
+                const sourceBadge = document.getElementById("kg-graph-source");
+                sourceBadge.textContent = sourceLabel;
+                sourceBadge.className = sourceLabel === "Live Neo4j graph"
+                    ? "badge text-bg-success"
+                    : "badge text-bg-warning";
+            }
+
+            const previewGraph = normalizePreviewGraph(previewNodes, previewRelationships);
+            const graphApiUrl = document.getElementById("kg-network").dataset.graphUrl;
+
+            fetch(graphApiUrl, {
+                headers: {
+                    "X-Requested-With": "XMLHttpRequest",
+                },
+            })
+                .then((response) => response.json())
+                .then((graph) => {
+                    if (graph.ok && graph.nodes.length > 0) {
+                        renderKnowledgeGraph(
+                            graph.nodes,
+                            graph.relationships,
+                            "Live Neo4j graph"
+                        );
+                    } else {
+                        renderKnowledgeGraph(
+                            previewGraph.nodes,
+                            previewGraph.relationships,
+                            "Preview graph"
+                        );
+                        console.warn(graph.error || "Using preview graph fallback.");
+                    }
+                })
+                .catch((error) => {
+                    renderKnowledgeGraph(
+                        previewGraph.nodes,
+                        previewGraph.relationships,
+                        "Preview graph"
+                    );
+                    console.warn("Using preview graph fallback.", error);
+                });
+        </script>
     {% endif %}
 </body>
 </html>

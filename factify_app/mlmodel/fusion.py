@@ -108,6 +108,7 @@ def calculate_hybrid_score(
     graph_score,
     gat_probability=None,
     claim_evidence=None,
+    external_evidence=None,
 ):
     claim_probability = None
     if claim_evidence and claim_evidence.get("matched"):
@@ -116,7 +117,39 @@ def calculate_hybrid_score(
         elif claim_evidence.get("label") == "accurate":
             claim_probability = 1.0 - float(claim_evidence.get("score", 0.0))
 
-    if claim_probability is not None and gat_probability is not None:
+    external_probability = None
+    if external_evidence and external_evidence.get("available"):
+        external_probability = float(external_evidence.get("score", 0.5))
+
+    if claim_probability is not None and gat_probability is not None and external_probability is not None:
+        hybrid_score = (
+            0.35 * bert_misinformation_probability
+            + 0.15 * graph_score
+            + 0.20 * gat_probability
+            + 0.15 * claim_probability
+            + 0.15 * external_probability
+        )
+    elif claim_probability is not None and external_probability is not None:
+        hybrid_score = (
+            0.45 * bert_misinformation_probability
+            + 0.20 * graph_score
+            + 0.20 * claim_probability
+            + 0.15 * external_probability
+        )
+    elif gat_probability is not None and external_probability is not None:
+        hybrid_score = (
+            0.45 * bert_misinformation_probability
+            + 0.15 * graph_score
+            + 0.25 * gat_probability
+            + 0.15 * external_probability
+        )
+    elif external_probability is not None:
+        hybrid_score = (
+            0.55 * bert_misinformation_probability
+            + 0.20 * graph_score
+            + 0.25 * external_probability
+        )
+    elif claim_probability is not None and gat_probability is not None:
         hybrid_score = (
             0.45 * bert_misinformation_probability
             + 0.20 * graph_score
@@ -160,6 +193,22 @@ def apply_claim_evidence_override(hybrid_score, claim_evidence):
     return hybrid_score
 
 
+def apply_external_evidence_override(hybrid_score, external_evidence):
+    if not external_evidence or not external_evidence.get("available"):
+        return hybrid_score
+
+    stance = external_evidence.get("stance")
+    evidence_score = float(external_evidence.get("score", 0.5))
+
+    if stance == "external_evidence_contradicts_claim" and evidence_score >= 0.80:
+        return max(hybrid_score, 0.62)
+
+    if stance == "external_evidence_supports_claim" and evidence_score <= 0.25:
+        return min(hybrid_score, 0.38)
+
+    return hybrid_score
+
+
 def get_final_label(hybrid_score, threshold=0.5):
     if hybrid_score >= threshold:
         return "misinformation"
@@ -176,6 +225,7 @@ def run_hybrid_fusion(
     graph_context=None,
     gat_probability=None,
     claim_evidence=None,
+    external_evidence=None,
 ):
     graph_score = calculate_graph_score(
         text=text,
@@ -198,16 +248,26 @@ def run_hybrid_fusion(
         elif claim_evidence.get("label") == "accurate":
             graph_score = clamp(0.75 * graph_score + 0.25 * evidence_score)
 
+    if external_evidence and external_evidence.get("available"):
+        external_score = float(external_evidence.get("score", 0.5))
+        graph_score = clamp(0.70 * graph_score + 0.30 * external_score)
+
     hybrid_score = calculate_hybrid_score(
         bert_misinformation_probability=bert_misinformation_probability,
         graph_score=graph_score,
         gat_probability=gat_probability,
         claim_evidence=claim_evidence,
+        external_evidence=external_evidence,
     )
 
     hybrid_score = apply_claim_evidence_override(
         hybrid_score=hybrid_score,
         claim_evidence=claim_evidence,
+    )
+
+    hybrid_score = apply_external_evidence_override(
+        hybrid_score=hybrid_score,
+        external_evidence=external_evidence,
     )
 
     final_label = get_final_label(hybrid_score)
@@ -219,4 +279,5 @@ def run_hybrid_fusion(
         "graph_context": graph_context or {},
         "gat_probability": gat_probability,
         "claim_evidence": claim_evidence or {},
+        "external_evidence": external_evidence or {},
     }

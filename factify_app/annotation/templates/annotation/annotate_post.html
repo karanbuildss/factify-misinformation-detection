@@ -1,48 +1,69 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Annotate Social Media Post</title>
-</head>
-<body>
-    <h1>Annotate Social Media Post</h1>
+{% extends "base.html" %}
 
-    <nav>
-        <a href="/">Dashboard</a> |
-        <a href="/datasets/posts/">Posts</a> |
-        <a href="/annotation/">Annotation</a> |
-        <a href="/mlmodel/predict/">BERT Prediction</a> |
-        <a href="/admin/">Admin</a> |
-        {% if user.is_authenticated %}
-            Logged in as {{ user.username }} |
-            <form method="post" action="/admin/logout/" style="display: inline;">
-                {% csrf_token %}
-                <button type="submit">Logout</button>
-            </form>
-        {% else %}
-            Logged out |
-            <a href="/admin/login/?next={{ request.path }}">Login</a>
-        {% endif %}
-    </nav>
+{% block title %}Annotate Post{% endblock %}
+{% block page_title %}Annotate Social Media Post{% endblock %}
+{% block page_subtitle %}
+    <p class="page-subtitle">Staff-only annotation form for maintaining dataset label quality.</p>
+{% endblock %}
 
-    <hr>
+{% block content %}
+    <div class="row g-4">
+        <div class="col-xl-7">
+            <section class="panel-card p-4">
+                <div class="metric-label">Post ID</div>
+                <h2 class="h4 mb-3">{{ post.post_id }}</h2>
+                <p class="post-text mb-0">{{ post.post_text }}</p>
+            </section>
 
-    <h2>Social Media Post</h2>
-    <p><strong>ID:</strong> {{ post.post_id }}</p>
-    <p>{{ post.post_text }}</p>
+            <section class="panel-card p-4 mt-4">
+                <h2 class="h4 mb-3">Ontology Mapping</h2>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="metric-card">
+                            <div class="metric-label">Platform</div>
+                            <strong>{{ post.platform|default:"Unknown" }}</strong>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="metric-card">
+                            <div class="metric-label">Domain</div>
+                            <strong>{{ post.domain|default:"Unknown" }}</strong>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="metric-card">
+                            <div class="metric-label">Claim Type</div>
+                            <strong>{{ post.claim_type|default:"Unknown" }}</strong>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="metric-card">
+                            <div class="metric-label">Post Type</div>
+                            <strong>{{ post.post_type|default:"Unknown" }}</strong>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
 
-    <h2>Ontology Mapping</h2>
-    <p><strong>Platform:</strong> {{ post.platform }}</p>
-    <p><strong>Domain:</strong> {{ post.domain }}</p>
-    <p><strong>Claim Type:</strong> {{ post.claim_type }}</p>
-    <p><strong>Post Type:</strong> {{ post.post_type }}</p>
-
-    <h2>Annotation Form</h2>
-
-    <form method="post">
-        {% csrf_token %}
-        {{ form.as_p }}
-
-        <button type="submit">Save Annotation</button>
-    </form>
-</body>
-</html>
+        <div class="col-xl-5">
+            <section class="panel-card p-4">
+                <h2 class="h4 mb-3">Annotation Form</h2>
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="annotation-form">
+                        {{ form.as_p }}
+                    </div>
+                    <div class="d-flex gap-2 mt-3">
+                        <button type="submit" class="btn btn-primary">
+                            Save Annotation
+                        </button>
+                        <a href="{% url 'annotation_list' %}" class="btn btn-outline-secondary">
+                            Back
+                        </a>
+                    </div>
+                </form>
+            </section>
+        </div>
+    </div>
+{% endblock %}

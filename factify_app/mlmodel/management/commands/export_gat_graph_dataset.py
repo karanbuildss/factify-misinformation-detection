@@ -17,6 +17,8 @@ NODE_TYPE_INDEX = {
     "HybridFusion": 6,
     "Entity": 7,
     "ClaimEvidence": 8,
+    "ExternalEvidence": 9,
+    "Unknown": 10,
 }
 
 EDGE_TYPE_INDEX = {
@@ -30,6 +32,11 @@ EDGE_TYPE_INDEX = {
     "USES_TEXT_MODEL": 7,
     "HAS_CLAIM_EVIDENCE": 8,
     "USES_CLAIM_EVIDENCE": 9,
+    "CHECKED_AGAINST": 10,
+    "USES_EXTERNAL_EVIDENCE": 11,
+    "PREDICTS_INITIAL_LABEL": 12,
+    "HAS_FINAL_LABEL": 13,
+    "Unknown": 14,
 }
 
 LABEL_TO_ID = {
@@ -48,6 +55,11 @@ class Command(BaseCommand):
             type=str,
             default=None,
             help="Output folder for graph JSON files",
+        )
+        parser.add_argument(
+            "--pretty",
+            action="store_true",
+            help="Write indented JSON. Default is compact JSON for faster large graph export.",
         )
 
     def handle(self, *args, **options):
@@ -107,17 +119,22 @@ class Command(BaseCommand):
                 "label_to_id": LABEL_TO_ID,
                 "node_count": len(nodes),
                 "edge_count": len(edge_index),
+                "labeled_post_count": len(labels),
             },
         }
 
         for filename, data in files.items():
             path = os.path.join(output_dir, filename)
             with open(path, "w", encoding="utf-8") as output_file:
-                json.dump(data, output_file, indent=2)
+                if options["pretty"]:
+                    json.dump(data, output_file, indent=2)
+                else:
+                    json.dump(data, output_file, separators=(",", ":"))
 
         self.stdout.write(
             self.style.SUCCESS(
-                f"Exported {len(nodes)} nodes and {len(edge_index)} edges to {output_dir}"
+                f"Exported {len(nodes)} nodes, {len(edge_index)} edges, "
+                f"and {len(labels)} labeled posts to {output_dir}"
             )
         )
 
@@ -126,10 +143,10 @@ class Command(BaseCommand):
             """
             MATCH (n)
             RETURN
-                id(n) AS neo4j_id,
+                elementId(n) AS neo4j_id,
                 labels(n) AS labels,
                 properties(n) AS properties
-            ORDER BY id(n)
+            ORDER BY elementId(n)
             """
         )
 
@@ -155,11 +172,11 @@ class Command(BaseCommand):
             """
             MATCH (source)-[r]->(target)
             RETURN
-                id(source) AS source_id,
-                id(target) AS target_id,
+                elementId(source) AS source_id,
+                elementId(target) AS target_id,
                 type(r) AS relationship_type,
                 properties(r) AS properties
-            ORDER BY id(source), id(target)
+            ORDER BY elementId(source), elementId(target)
             """
         )
 
@@ -186,9 +203,13 @@ class Command(BaseCommand):
     def build_node_features(self, node):
         properties = node["properties"]
         node_type = node["node_type"]
+        node_type_id = NODE_TYPE_INDEX.get(
+            node_type,
+            NODE_TYPE_INDEX["Unknown"],
+        )
 
         type_features = [
-            1.0 if NODE_TYPE_INDEX[node_type] == index else 0.0
+            1.0 if node_type_id == index else 0.0
             for index in range(len(NODE_TYPE_INDEX))
         ]
 
@@ -215,7 +236,10 @@ class Command(BaseCommand):
 
     def build_edge_features(self, edge):
         edge_type = edge["relationship_type"]
-        edge_type_id = EDGE_TYPE_INDEX.get(edge_type, -1)
+        edge_type_id = EDGE_TYPE_INDEX.get(
+            edge_type,
+            EDGE_TYPE_INDEX["Unknown"],
+        )
 
         return [
             1.0 if edge_type_id == index else 0.0
